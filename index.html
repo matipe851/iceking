@@ -200,6 +200,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .mylink input{flex:1;min-width:0;font:inherit;font-size:14px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--frost);color:var(--ink)}
 .mylink button{border:1px solid var(--line);border-radius:12px;padding:0 14px;font-weight:600;background:#fff}
 .steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+/* cuenta y puntos */
+.chip.acct{border-color:var(--brand);color:var(--brand);background:#fff;font-weight:700}
+.chip.acct b{color:var(--brand)}
+.sheet-card input[type=email],.sheet-card input[type=password]{width:100%;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--frost);color:var(--ink)}
+.ac-switch{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--frost)}
+.ac-switch button{flex:1;border:0;border-radius:11px;padding:10px;font-weight:600;background:transparent;color:var(--muted)}
+.ac-switch button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.ac-link{border:0;background:none;padding:0;color:var(--muted);font-size:13.5px;text-decoration:underline;justify-self:start}
+.pts-big{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;color:var(--brand)}
+.pts-big small{font-family:var(--body);font-size:15px;font-weight:600;color:var(--muted);margin-left:6px}
+.meter{position:relative;height:22px;border-radius:11px;background:var(--frost);border:1px solid var(--line);margin:6px 0 34px}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:11px;background:var(--brand);transition:width .6s ease}
+.meter span{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.meter span em{position:absolute;top:30px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.meter span:last-child em{transform:translateX(-90%)}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+.ac-note{background:var(--frost);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -223,6 +240,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
       <span class="chip"><span class="dot"></span>En stock ahora</span>
       <span class="chip" id="chip-n">— sabores</span>
       <span class="chip" id="chip-p" hidden></span>
+      <button type="button" class="chip acct" id="ac-go">Mis puntos</button>
     </div>
     <div class="offers" id="promos"></div>
   </div>
@@ -236,6 +254,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
   </div>
 </section>
 
+<div class="sheet" id="ac-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="ac-h">
+  <div class="sheet-card" id="ac-card"></div>
+</div>
 <div class="sheet" id="rf-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="rf-h">
   <div class="sheet-card" id="rf-card"></div>
 </div>
@@ -263,6 +284,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>
 (() => {
@@ -523,8 +545,104 @@ function rfVisit(){
   const k='ik_v_'+REF; if(ls.get(k)) return;
   firebase.firestore().doc(`sorteo/${REF}/visitas/${DEV}`).set({t:Date.now()}).then(()=>ls.set(k,'1')).catch(()=>ls.set(k,'1'));
 }
+
+// ---------- Cuenta y puntos (opcional: el catálogo se ve igual sin cuenta) ----------
+const CANJE_BC=2500, CANJE_IK=3500;
+const pts = n => new Intl.NumberFormat('es-AR').format(n||0);
+let ME=null, CTA=null, CTA_OFF=null, acModo='alta';
+function acChip(){ const b=$('ac-go'); if(!b) return;
+  b.innerHTML = ME ? (CTA && CTA.clienteId!=null ? `<b class="num">${pts(CTA.puntos||0)}</b> puntos` : 'Mi cuenta') : 'Mis puntos'; }
+function acOpen(){ acRender(); $('ac-sheet').hidden=false; setTimeout(()=>{ const f=$('ac-card').querySelector('input,button'); f&&f.focus(); },50); }
+function acClose(){ $('ac-sheet').hidden=true; $('ac-go').focus(); }
+const authErr = c => ({'auth/email-already-in-use':'Ya hay una cuenta con ese mail. Entrá con "Ya tengo cuenta".','auth/invalid-email':'Revisá el mail.','auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.','auth/invalid-credential':'El mail o la contraseña no coinciden.','auth/wrong-password':'El mail o la contraseña no coinciden.','auth/user-not-found':'No hay ninguna cuenta con ese mail.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos y probá de nuevo.','auth/network-request-failed':'Sin conexión. Revisá internet y probá de nuevo.'})[c] || 'No se pudo completar. Probá de nuevo en un rato.';
+function acRender(){
+  const c=$('ac-card'); const close='<button class="close" type="button" data-ac-close>Cerrar</button>';
+  if(ME){
+    const nombre = CTA?.nombre || '';
+    if(!CTA || CTA.clienteId==null){
+      c.innerHTML=`<h2 id="ac-h">Hola${nombre?', '+esc(nombre):''}</h2>
+        <p>Tu cuenta ya está creada. Estamos buscando tus compras con tu número de celular: en un rato vas a ver acá tus puntos.</p>
+        <p class="ac-note">Sumás 1 punto cada $100 que pagás. Con ${pts(CANJE_BC)} puntos te llevás un EBCREATE gratis y con ${pts(CANJE_IK)}, un Ice King.</p>
+        <button class="ac-link" type="button" data-ac-out>Cerrar sesión</button>${close}`;
+    } else {
+      const p=Number(CTA.puntos)||0; const max=Math.max(CANJE_IK, p); const pc=x=>Math.min(100,x/max*100).toFixed(1);
+      const falta = p>=CANJE_IK ? 'Ya podés canjear un Ice King o un EBCREATE. Avisanos cuando hagas tu pedido.'
+        : p>=CANJE_BC ? `Ya podés canjear un EBCREATE. Te faltan ${pts(CANJE_IK-p)} puntos para un Ice King.`
+        : `Te faltan ${pts(CANJE_BC-p)} puntos para un EBCREATE gratis.`;
+      c.innerHTML=`<h2 id="ac-h">Hola, ${esc(nombre)}</h2>
+        <div class="pts-big num">${pts(p)}<small>puntos</small></div>
+        <div class="meter" role="img" aria-label="${pts(p)} de ${pts(CANJE_IK)} puntos"><i style="width:${pc(p)}%"></i><span style="left:${pc(CANJE_BC)}%"><em>EBCREATE ${pts(CANJE_BC)}</em></span><span style="left:${pc(CANJE_IK)}%"><em>Ice King ${pts(CANJE_IK)}</em></span></div>
+        <p><b>${falta}</b></p>
+        <p class="ac-note">Sumás 1 punto cada $100 que pagás. Los puntos no vencen.</p>
+        <button class="ac-link" type="button" data-ac-out>Cerrar sesión</button>${close}`;
+    }
+  } else if(acModo==='alta'){
+    c.innerHTML=`<h2 id="ac-h">Sumá puntos</h2>
+      <p>Creá tu cuenta y cada compra te suma: 1 punto cada $100. Con ${pts(CANJE_BC)} puntos te llevás un EBCREATE gratis y con ${pts(CANJE_IK)}, un Ice King.</p>
+      <div class="ac-switch"><button type="button" aria-pressed="true">Crear cuenta</button><button type="button" aria-pressed="false" data-ac-modo="login">Ya tengo cuenta</button></div>
+      <form id="ac-f" novalidate style="display:grid;gap:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label>Nombre<input type="text" id="ac-n" maxlength="19" autocomplete="given-name" autocapitalize="words" required></label>
+          <label>Apellido<input type="text" id="ac-a" maxlength="20" autocomplete="family-name" autocapitalize="words" required></label>
+        </div>
+        <label>Celular (el mismo de WhatsApp)<input type="tel" id="ac-t" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="11 2345-6789" required></label>
+        <label>Mail<input type="email" id="ac-m" maxlength="80" autocomplete="email" inputmode="email" required></label>
+        <label>Contraseña<input type="password" id="ac-p" minlength="6" maxlength="60" autocomplete="new-password" required></label>
+        <label class="chk"><input type="checkbox" id="ac-ok"> <span>Soy mayor de 18.</span></label>
+        <div class="err" id="ac-err" role="alert"></div>
+        <button class="primary" type="submit" id="ac-send">Crear cuenta</button>
+      </form>${close}`;
+    $('ac-f').onsubmit=async e=>{ e.preventDefault(); const err=m=>{ $('ac-err').textContent=m; };
+      const cap=x=>x.replace(/\s+/g,' ').trim().toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+      const letras=x=>(x.match(/\p{L}/gu)||[]).length;
+      const nom=cap($('ac-n').value), ape=cap($('ac-a').value), tTxt=$('ac-t').value.trim(), t=telNorm(tTxt), mail=$('ac-m').value.trim(), pw=$('ac-p').value;
+      if(letras(nom)<2) return err('Escribí tu nombre.');
+      if(letras(ape)<2) return err('Escribí tu apellido.');
+      if(t.length!==10) return err('Revisá el celular: con código de área y sin el 15, por ejemplo 11 2345-6789.');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return err('Revisá el mail.');
+      if(pw.length<6) return err('La contraseña tiene que tener al menos 6 caracteres.');
+      if(!$('ac-ok').checked) return err('Para crear la cuenta tenés que ser mayor de 18.');
+      $('ac-send').disabled=true; err('');
+      try{
+        const cr=await firebase.auth().createUserWithEmailAndPassword(mail,pw);
+        await firebase.firestore().doc('cuentas/'+cr.user.uid).set({nombre:nom.slice(0,30), apellido:ape.slice(0,30), email:mail.toLowerCase().slice(0,80), tel:'549'+t, telTxt:tTxt.slice(0,20), creado:Date.now()});
+        acRender();
+      }catch(x){ console.error(x); $('ac-send').disabled=false; err(authErr(x.code)); }
+    };
+  } else {
+    c.innerHTML=`<h2 id="ac-h">Mis puntos</h2>
+      <div class="ac-switch"><button type="button" aria-pressed="false" data-ac-modo="alta">Crear cuenta</button><button type="button" aria-pressed="true">Ya tengo cuenta</button></div>
+      <form id="ac-f" novalidate style="display:grid;gap:12px">
+        <label>Mail<input type="email" id="ac-m" maxlength="80" autocomplete="email" inputmode="email" required></label>
+        <label>Contraseña<input type="password" id="ac-p" maxlength="60" autocomplete="current-password" required></label>
+        <div class="err" id="ac-err" role="alert"></div>
+        <button class="primary" type="submit" id="ac-send">Entrar</button>
+        <button class="ac-link" type="button" id="ac-olvide">Olvidé mi contraseña</button>
+      </form>${close}`;
+    $('ac-f').onsubmit=async e=>{ e.preventDefault(); const mail=$('ac-m').value.trim(), pw=$('ac-p').value;
+      if(!mail||!pw) return $('ac-err').textContent='Completá el mail y la contraseña.';
+      $('ac-send').disabled=true; $('ac-err').textContent='';
+      try{ await firebase.auth().signInWithEmailAndPassword(mail,pw); }catch(x){ $('ac-send').disabled=false; $('ac-err').textContent=authErr(x.code); } };
+    $('ac-olvide').onclick=async()=>{ const mail=$('ac-m').value.trim(); if(!mail) return $('ac-err').textContent='Escribí tu mail y tocá de nuevo "Olvidé mi contraseña".';
+      try{ await firebase.auth().sendPasswordResetEmail(mail); $('ac-err').textContent='Te mandamos un mail para cambiar la contraseña.'; }catch(x){ $('ac-err').textContent=authErr(x.code); } };
+  }
+  c.querySelectorAll('[data-ac-close]').forEach(b=>b.onclick=acClose);
+  c.querySelectorAll('[data-ac-modo]').forEach(b=>b.onclick=()=>{ acModo=b.dataset.acModo; acRender(); const f=c.querySelector('input'); f&&f.focus(); });
+  c.querySelectorAll('[data-ac-out]').forEach(b=>b.onclick=()=>firebase.auth().signOut());
+}
+$('ac-go').onclick=acOpen;
+$('ac-sheet').addEventListener('click',e=>{ if(e.target===$('ac-sheet')) acClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ac-sheet').hidden) acClose(); });
+function acStart(){
+  firebase.auth().onAuthStateChanged(u=>{
+    ME=u; CTA=null; if(CTA_OFF){ CTA_OFF(); CTA_OFF=null; }
+    if(u) CTA_OFF=firebase.firestore().doc('cuentas/'+u.uid).onSnapshot(d=>{ CTA=d.exists?d.data():null; acChip(); if(!$('ac-sheet').hidden) acRender(); },()=>{});
+    acChip(); if(!$('ac-sheet').hidden) acRender();
+  });
+}
 try{
   firebase.initializeApp(window.FIREBASE_CONFIG);
+  try{ acStart(); }catch(e){ console.error(e); }
   track('visita');
   rfVisit();
   firebase.firestore().doc('catalogo/sorteo').onSnapshot(d=>{ RF=d.exists?d.data():null; rfBanner(); rfAuto(); },()=>{});
