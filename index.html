@@ -210,13 +210,28 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .ac-link{border:0;background:none;padding:0;color:var(--muted);font-size:13.5px;text-decoration:underline;justify-self:start}
 .pts-big{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;color:var(--brand)}
 .pts-big small{font-family:var(--body);font-size:15px;font-weight:600;color:var(--muted);margin-left:6px}
-.meter{position:relative;height:22px;border-radius:11px;background:var(--frost);border:1px solid var(--line);margin:6px 0 34px}
+.meter{position:relative;height:22px;border-radius:11px;background:var(--frost);border:1px solid var(--line);margin:28px 0 30px}
 .meter i{position:absolute;inset:0 auto 0 0;border-radius:11px;background:var(--brand);transition:width .6s ease}
 .meter span{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .meter span em{position:absolute;top:30px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-.meter span:last-child em{transform:translateX(-90%)}
+.meter span:nth-of-type(1) em{top:-24px;transform:translateX(-50%)}
+.meter span:last-child em{transform:translateX(-100%)}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 .ac-note{background:var(--frost);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted)}
+.cart small.cart-pts{color:var(--tag);font-weight:700}
+.cj{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.cj h3{margin:0;font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-transform:uppercase}
+.cj-mods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cj-mod{display:grid;gap:2px;text-align:left;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.cj-mod b{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;text-transform:uppercase}
+.cj-mod small{font-size:12.5px;color:var(--muted)}
+.cj-mod .num{font-weight:700;color:var(--brand)}
+.cj-mod[aria-pressed=true]{border-color:var(--brand);background:#fff5f5}
+.cj-mod:disabled{opacity:.5;cursor:not-allowed}
+.cj-sab{display:flex;flex-wrap:wrap;gap:6px}
+.cj-sab button{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:#fff;font-size:14px;font-weight:600}
+.cj-sab button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cj-sab button small{font-weight:500;opacity:.7}
 </style>
 </head>
 <body>
@@ -278,7 +293,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 </main>
 
 <div class="cart" id="cart">
-  <div><small id="cart-n">Elegí tus sabores</small><b class="num" id="cart-t">$ 0</b></div>
+  <div><small id="cart-n">Elegí tus sabores</small><small id="cart-pts" class="cart-pts" hidden></small><b class="num" id="cart-t">$ 0</b></div>
   <a class="wa" id="cart-wa" href="#" target="_blank" rel="noopener" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/></svg>Pedir</a>
 </div>
 
@@ -439,6 +454,7 @@ function updCart(){
   const falta=tc.ofertas.find(o=>o.falta);
   $('cart-n').innerHTML = u ? `${u} vape${u===1?'':'s'}${tc.combos?` · <span class="save">oferta aplicada −${money(tc.normal-t)}</span>`:(falta?` · sumá ${falta.falta} ${MOD[falta.m].nombre} y aplicás la oferta`:'')}` : 'Elegí tus sabores';
   $('cart-t').textContent = money(t);
+  try{ ptsCart(t,u); }catch(e){}
   const tel=String(CAT?.telefono||'').replace(/\D/g,''); const a=$('cart-wa');
   if(u && tel){
     const txt=`Hola! 👑 Quiero hacer este pedido:\n\n${sel.map(i=>`• ${cart[i.id]} × ${MOD[modDe(i)].nombre} ${nombre(i.sabor)} ${i.emoji||''}${i.ice?'❄️':''}`).join('\n')}${tc.ofertas.filter(o=>o.combos).map(o=>`\nOferta ${MOD[o.m].nombre} ${o.pr.n} × ${money(o.pr.precio)} (${o.combos} ${o.combos>1?'veces':'vez'})`).join('').replace(/^/,tc.combos?'\n':'')}\n\nTotal: ${money(t)}`;
@@ -549,9 +565,39 @@ function rfVisit(){
 // ---------- Cuenta y puntos (opcional: el catálogo se ve igual sin cuenta) ----------
 const CANJE_BC=2500, CANJE_IK=3500;
 const pts = n => new Intl.NumberFormat('es-AR').format(n||0);
-let ME=null, CTA=null, CTA_OFF=null, acModo='alta';
+let ME=null, CTA=null, CTA_OFF=null, acModo='alta', cjMod=null, cjSab=null;
+// Canje: se elige el modelo (si alcanzan los puntos y hay stock) y el sabor (solo los que hay). Se pide por WhatsApp;
+// los puntos se descuentan cuando el vendedor carga la entrega en la planilla como "Canje con puntos".
+const CJ = {bc:{costo:CANJE_BC}, ik:{costo:CANJE_IK}};
+const cjDisp = m => items().filter(i=>modDe(i)===m && (i.max==null || i.max>0));
+function cjHtml(p){
+  const mods=['ik','bc'].map(m=>{ const d=cjDisp(m).length, c=CJ[m].costo, ok=p>=c&&d>0;
+    if(cjMod===m && !ok){ cjMod=null; cjSab=null; }
+    const nota = d===0 ? 'Sin stock ahora' : p<c ? `Te faltan ${pts(c-p)}` : `${d} sabor${d===1?'':'es'} disponible${d===1?'':'s'}`;
+    return `<button type="button" class="cj-mod" data-cj-mod="${m}" aria-pressed="${cjMod===m}" ${ok?'':'disabled'}><small>${MOD[m].marca}</small><b>${MOD[m].nombre}</b><span class="num">${pts(c)} puntos</span><small>${nota}</small></button>`; }).join('');
+  let sab='';
+  if(cjMod){ const ls_=cjDisp(cjMod); if(cjSab && !ls_.some(i=>i.id===cjSab)) cjSab=null;
+    sab=`<p style="margin:0"><b>Elegí el sabor</b></p><div class="cj-sab" role="group" aria-label="Sabor">${ls_.map(i=>`<button type="button" data-cj-sab="${esc(i.id)}" aria-pressed="${cjSab===i.id}">${esc(nombre(i.sabor))} ${esc(i.emoji||'')}${i.ice?'❄️':''}${i.pocas?' <small>últimas</small>':''}</button>`).join('')}</div>`;
+    const tel=String(CAT?.telefono||'').replace(/\D/g,'');
+    if(cjSab && tel){ const it=ls_.find(i=>i.id===cjSab);
+      const txt=`Hola! 🎁 Quiero canjear mis puntos:\n\n• 1 × ${MOD[cjMod].nombre} ${nombre(it.sabor)} ${it.emoji||''}${it.ice?'❄️':''}\n\nUso ${pts(CJ[cjMod].costo)} de mis ${pts(p)} puntos.\n${CTA.nombre||''} ${CTA.apellido||''} · ${CTA.telTxt||''}`;
+      sab+=`<a class="wa" href="https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Pedir el canje por WhatsApp</a>
+        <p class="ac-note" style="margin:0">Los puntos se descuentan cuando te entregamos el vape.</p>`; }
+  }
+  return `<div class="cj"><h3>Canjear</h3><div class="cj-mods">${mods}</div>${sab}</div>`;
+}
+function cjBind(){
+  const c=$('ac-card');
+  c.querySelectorAll('[data-cj-mod]').forEach(b=>b.onclick=()=>{ cjMod = cjMod===b.dataset.cjMod ? null : b.dataset.cjMod; cjSab=null; acRender(); c.querySelector(`[data-cj-mod="${cjMod}"]`)?.focus(); });
+  c.querySelectorAll('[data-cj-sab]').forEach(b=>b.onclick=()=>{ cjSab=b.dataset.cjSab; acRender(); c.querySelector(`[data-cj-sab="${CSS.escape(cjSab)}"]`)?.focus(); });
+}
 function acChip(){ const b=$('ac-go'); if(!b) return;
-  b.innerHTML = ME ? (CTA && CTA.clienteId!=null ? `<b class="num">${pts(CTA.puntos||0)}</b> puntos` : 'Mi cuenta') : 'Mis puntos'; }
+  b.innerHTML = ME ? (CTA && CTA.clienteId!=null ? `<b class="num">${pts(CTA.puntos||0)}</b> puntos` : 'Mi cuenta') : 'Mis puntos';
+  try{ updCart(); }catch(e){} }
+function ptsCart(t,u){ const el=$('cart-pts'); if(!el) return;
+  if(!(ME && CTA && CTA.clienteId!=null)){ el.hidden=true; return; }
+  const p=Number(CTA.puntos)||0; const gana=Math.floor((t||0)/100);
+  el.textContent = u ? `Tenés ${pts(p)} pts · este pedido suma +${pts(gana)}` : `Tenés ${pts(p)} puntos`; el.hidden=false; }
 function acOpen(){ acRender(); $('ac-sheet').hidden=false; setTimeout(()=>{ const f=$('ac-card').querySelector('input,button'); f&&f.focus(); },50); }
 function acClose(){ $('ac-sheet').hidden=true; $('ac-go').focus(); }
 const authErr = c => ({'auth/email-already-in-use':'Ya hay una cuenta con ese mail. Entrá con "Ya tengo cuenta".','auth/invalid-email':'Revisá el mail.','auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.','auth/invalid-credential':'El mail o la contraseña no coinciden.','auth/wrong-password':'El mail o la contraseña no coinciden.','auth/user-not-found':'No hay ninguna cuenta con ese mail.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos y probá de nuevo.','auth/network-request-failed':'Sin conexión. Revisá internet y probá de nuevo.'})[c] || 'No se pudo completar. Probá de nuevo en un rato.';
@@ -573,8 +619,10 @@ function acRender(){
         <div class="pts-big num">${pts(p)}<small>puntos</small></div>
         <div class="meter" role="img" aria-label="${pts(p)} de ${pts(CANJE_IK)} puntos"><i style="width:${pc(p)}%"></i><span style="left:${pc(CANJE_BC)}%"><em>EBCREATE ${pts(CANJE_BC)}</em></span><span style="left:${pc(CANJE_IK)}%"><em>Ice King ${pts(CANJE_IK)}</em></span></div>
         <p><b>${falta}</b></p>
+        ${cjHtml(p)}
         <p class="ac-note">Sumás 1 punto cada $100 que pagás. Los puntos no vencen.</p>
         <button class="ac-link" type="button" data-ac-out>Cerrar sesión</button>${close}`;
+      cjBind(p);
     }
   } else if(acModo==='alta'){
     c.innerHTML=`<h2 id="ac-h">Sumá puntos</h2>
@@ -647,7 +695,7 @@ try{
   rfVisit();
   firebase.firestore().doc('catalogo/sorteo').onSnapshot(d=>{ RF=d.exists?d.data():null; rfBanner(); rfAuto(); },()=>{});
   firebase.firestore().doc('catalogo/descripciones').onSnapshot(d=>{ const x=d.exists?d.data():{}; DESC=(x.items&&typeof x.items==='object'&&!Array.isArray(x.items))?x.items:(x.descripciones||x); render(); },()=>{});
-firebase.firestore().doc('catalogo/actual').onSnapshot(d=>{ CAT = d.exists ? d.data() : {items:[]}; render(); },
+firebase.firestore().doc('catalogo/actual').onSnapshot(d=>{ CAT = d.exists ? d.data() : {items:[]}; render(); if(!$('ac-sheet').hidden && ME) acRender(); },
     err=>{ console.error(err); $('list').innerHTML='<p class="msg">No se pudo cargar el catálogo. Probá de nuevo en un rato.</p>'; });
 }catch(e){ $('list').innerHTML='<p class="msg">No se pudo cargar el catálogo.</p>'; }
 })();
