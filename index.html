@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 /* the fridge: shelves of vapes + cold light + frost */
 .fridge{position:fixed;inset:0;z-index:-2;pointer-events:none;background-color:#cfe3ec;background-repeat:repeat;background-size:auto 210px;background-position:center top}
 .fridge::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(230,240,245,.35) 30%,rgba(230,240,245,.7)),
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(232,241,246,.62) 30%,rgba(232,241,246,.84)),
              radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.75),transparent 70%)}
 .glass{position:fixed;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
   background:linear-gradient(100deg,transparent 0 38%,rgba(255,255,255,.28) 40%,transparent 46% 100%)}
@@ -116,6 +116,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .tag{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px}
 .tag.bc{color:#5b2a86;background:#f1e4fb}
 .tag.ice{color:#0a5f7d;background:#d6f2fc}
+.tag.emo{background:var(--frost);padding:1px 8px;font-size:13px;letter-spacing:1px}
+.tag.new{color:var(--tag-ink);background:var(--tag)}
 .tag.low{color:#fff;background:var(--low)}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .price{font-family:var(--display);font-weight:800;font-size:28px;line-height:1}
@@ -132,6 +134,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .cart{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;width:min(560px,calc(100% - 20px));
   display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:20px;background:var(--ink);color:#fff;box-shadow:0 22px 44px -16px rgba(14,42,68,.7)}
 .cart small{display:block;color:#a9c3d6;font-size:13px;font-weight:500}
+.cart.vacio{width:min(380px,calc(100% - 20px));padding:6px 6px 6px 16px;border-radius:16px}
+.cart.vacio b{display:none}
+.cart.vacio .wa{padding:9px 14px}
+.cart .hint{display:block;margin-top:2px;color:var(--tag);font-size:13px;font-weight:700}
 .cart small .save{color:#7dffb1}
 .cart b{font-family:var(--display);font-size:28px;font-weight:800;line-height:1.05}
 .wa{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:13px 18px;font-weight:700;text-decoration:none;white-space:nowrap;color:#fff;background:var(--wa)}
@@ -218,19 +224,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .meter span:last-child em{transform:translateX(-100%)}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 .ac-note{background:var(--frost);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted)}
-.join{max-width:640px;margin:6px auto 4px;background:var(--brand);color:#fff;border-radius:24px;padding:26px 18px 16px;display:grid;justify-items:center;text-align:center;gap:8px;box-shadow:0 10px 28px rgba(215,20,26,.25)}
-.join h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(34px,9.6vw,56px);line-height:.9;text-transform:uppercase;letter-spacing:-.005em}
-.join p{margin:0;max-width:40ch;font-size:14.5px;line-height:1.45;color:#ffe3e4}
-.join-stamps{display:flex;gap:clamp(4px,1.6vw,10px);align-items:flex-end}
-.join-stamps span{width:clamp(13px,3.8vw,20px);color:rgba(255,255,255,.55);display:grid;justify-items:center}
-.join-stamps svg{width:100%;height:auto;display:block}
-.join-stamps .free{width:clamp(18px,5vw,26px);color:var(--tag);position:relative}
-.join-stamps .free em{position:absolute;top:-20px;font-style:normal;font-family:var(--display);font-weight:800;font-size:14px;text-transform:uppercase;color:var(--tag);white-space:nowrap}
-.join-acts{display:grid;gap:6px;width:min(100%,360px);margin-top:4px}
-.join-go{border:0;border-radius:16px;padding:14px 20px;background:#fff;color:var(--brand);font-family:var(--display);font-weight:900;font-size:24px;text-transform:uppercase;letter-spacing:.01em}
+.join{max-width:640px;margin:4px auto 2px;background:var(--brand);color:#fff;border-radius:20px;padding:14px 14px 14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 10px 24px -14px rgba(215,20,26,.6)}
+.join-txt{flex:1 1 220px;min-width:0}
+.join h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(24px,6.4vw,30px);line-height:.95;text-transform:uppercase}
+.join p{margin:4px 0 0;font-size:13.5px;line-height:1.35;color:#ffe3e4}
+.join-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.join-go{border:0;border-radius:12px;padding:11px 16px;background:#fff;color:var(--brand);font-weight:800;font-size:15px}
 .join-go:active{transform:translateY(1px)}
-.join-in{border:0;background:none;color:#fff;font-weight:600;font-size:14.5px;text-decoration:underline;padding:6px}
+.join-in{border:0;background:none;color:#fff;font-weight:600;font-size:13.5px;text-decoration:underline;padding:8px}
 .join-go:focus-visible,.join-in:focus-visible{outline:3px solid var(--tag);outline-offset:3px}
+.how{margin:18px auto 0;max-width:760px;padding:18px 18px 16px;border-radius:20px;background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95)}
+.how h2{margin:0 0 10px;font-family:var(--display);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
+.how ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:paso;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.how li{counter-increment:paso;display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:start}
+.how li::before{content:counter(paso);grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--display);font-weight:800;font-size:18px}
+.how li b{font-size:15px}
+.how li span{color:var(--muted);font-size:13.5px;line-height:1.35}
+.how-ent{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
 .cart small.cart-pts{color:var(--tag);font-weight:700}
 .cj{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .cj h3{margin:0;font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-transform:uppercase}
@@ -277,9 +287,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 
 <section class="wrap" id="join" hidden>
   <div class="join">
-    <div class="join-stamps" aria-hidden="true"><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg></span><span class="free"><svg viewBox="0 0 20 54" aria-hidden="true"><path d="M7 9h6l-1-5H8z" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="16" height="43" rx="5" fill="currentColor"/></svg><em>Gratis</em></span></div>
-    <h2>Sumá puntos y canjealos por vapes</h2>
-    <p>Creá tu cuenta y sumá 1 punto cada $100 que pagás. Los puntos no vencen y los ves acá cuando quieras.</p>
+    <div class="join-txt"><h2>Sumá puntos y canjealos por vapes</h2><p>1 punto cada $100 que pagás. Los puntos no vencen.</p></div>
     <div class="join-acts"><button type="button" class="join-go" id="join-go">Crear cuenta</button><button type="button" class="join-in" id="join-in">Ya tengo cuenta</button></div>
   </div>
 </section>
@@ -310,6 +318,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
       </div>
     </div>
     <div id="list"><p class="msg">Cargando sabores…</p></div>
+  </section>
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">Cómo comprar</h2>
+    <ol>
+      <li><b>Elegí tus sabores</b><span>Agregalos al pedido. Si llevás 2, se aplica la oferta sola.</span></li>
+      <li><b>Tocá Pedir</b><span>Se abre WhatsApp con tu pedido armado. Mandalo y te respondemos.</span></li>
+      <li><b>Pagás por Mercado Pago</b><span>Coordinamos la entrega y pagás por Mercado Pago.</span></li>
+    </ol>
+    <p class="how-ent" id="how-ent" hidden></p>
   </section>
   <p class="upd" id="upd"></p>
 </main>
@@ -410,7 +427,7 @@ function render(){
   const card = i=>{ const q=cart[i.id]||0; return `
     <article class="card ${q?'in':''}${i.agotado?' out':''}" style="--c:${colorCard(i)}">
       <div class="slot" data-slot="${esc(i.id)}"><img src="vape-${modeloDe(i.sabor)}.png?v=2" alt="" width="152" height="316" loading="lazy" decoding="async"></div>
-      <div><h2 class="name">${esc(nombre(i.sabor))} <span aria-hidden="true">${esc(i.emoji||'')}</span></h2>${descDe(i)?`<p class="desc">${esc(descDe(i))}</p>`:''}<div class="tags">${i.ice?'<span class="tag ice">❄ Ice</span>':''}${i.agotado?'<span class="tag out">Sin stock</span>':''}${!i.agotado&&i.pocas?`<span class="tag low">${i.max?`Quedan ${i.max}`:'Últimas'}</span>`:''}</div>
+      <div><h2 class="name">${esc(nombre(i.sabor))}</h2>${descDe(i)?`<p class="desc">${esc(descDe(i))}</p>`:''}<div class="tags">${i.emoji?`<span class="tag emo" aria-hidden="true">${esc(i.emoji)}</span>`:''}${!i.agotado&&i.nuevo?'<span class="tag new">Recién llegado</span>':''}${i.ice?'<span class="tag ice">❄ Ice</span>':''}${i.agotado?'<span class="tag out">Sin stock</span>':''}${!i.agotado&&i.pocas?`<span class="tag low">${i.max?`Quedan ${i.max}`:'Últimas'}</span>`:''}</div>
       <div class="foot"><span class="price num">${i.precio?money(i.precio):'Consultar'}</span>
         ${q?`<div class="qty"><button data-m="${esc(i.id)}" aria-label="Quitar uno de ${esc(i.sabor)}">−</button><span class="num">${q}</span><button data-p="${esc(i.id)}" aria-label="Agregar uno de ${esc(i.sabor)}" ${i.max&&q>=i.max?'disabled':''}>+</button></div>`
            :(i.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" data-p="${esc(i.id)}">Agregar</button>`)}</div></div>
@@ -418,6 +435,7 @@ function render(){
   $('list').innerHTML = list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<p class="msg">${items().length?'No hay sabores en este filtro.':'Por ahora no hay sabores en stock. Escribinos y te avisamos cuando lleguen.'}</p>`;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const it=items().find(x=>x.id===b.dataset.p); const q=(cart[it.id]||0)+1; if(it.max&&q>it.max) return; cart[it.id]=q; save(); render(); spin(it.id); const c=$('cart'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const k=b.dataset.m; cart[k]=(cart[k]||0)-1; if(cart[k]<=0) delete cart[k]; save(); render(); });
+  { const e=String(CAT.entrega||'').trim(); $('how-ent').hidden=!e; $('how-ent').textContent=e; }
   if(CAT.actualizado){ const d=new Date(CAT.actualizado); $('upd').textContent=`Stock actualizado el ${d.toLocaleDateString('es-AR')} a las ${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`; }
   updCart();
 }
@@ -474,8 +492,10 @@ function updCart(){
   const sel=items().filter(i=>cart[i.id]);
   const u=sel.reduce((a,i)=>a+cart[i.id],0); const tc=totalCon(sel); const t=tc.total;
   const falta=tc.ofertas.find(o=>o.falta);
-  $('cart-n').innerHTML = u ? `${u} vape${u===1?'':'s'}${tc.combos?` · <span class="save">oferta aplicada −${money(tc.normal-t)}</span>`:(falta?` · sumá ${falta.falta} ${MOD[falta.m].nombre} y aplicás la oferta`:'')}` : 'Elegí tus sabores';
+  const ahorro = falta ? Math.max(0, falta.pr.unit*falta.pr.n - falta.pr.precio) : 0;
+  $('cart-n').innerHTML = u ? `${u} vape${u===1?'':'s'}${tc.combos?` · <span class="save">oferta aplicada −${money(tc.normal-t)}</span>`:''}${falta?`<span class="hint">Sumá ${falta.falta} ${MOD[falta.m].nombre} más y pagás ${falta.pr.n} × ${money(falta.pr.precio)}${ahorro?` (ahorrás ${money(ahorro)})`:''}</span>`:''}` : 'Elegí tus sabores';
   $('cart-t').textContent = money(t);
+  $('cart').classList.toggle('vacio', !u);
   try{ ptsCart(t,u); }catch(e){}
   const tel=String(CAT?.telefono||'').replace(/\D/g,''); const a=$('cart-wa');
   if(u && tel){
