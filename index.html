@@ -499,7 +499,7 @@ function updCart(){
   try{ ptsCart(t,u); }catch(e){}
   const tel=String(CAT?.telefono||'').replace(/\D/g,''); const a=$('cart-wa');
   if(u && tel){
-    const txt=`Hola! 👑 Quiero hacer este pedido:\n\n${sel.map(i=>`• ${cart[i.id]} × ${MOD[modDe(i)].nombre} ${nombre(i.sabor)} ${i.emoji||''}${i.ice?'❄️':''}`).join('\n')}${tc.ofertas.filter(o=>o.combos).map(o=>`\nOferta ${MOD[o.m].nombre} ${o.pr.n} × ${money(o.pr.precio)} (${o.combos} ${o.combos>1?'veces':'vez'})`).join('').replace(/^/,tc.combos?'\n':'')}\n\nTotal: ${money(t)}`;
+    const txt=`Hola! 👑 Quiero hacer este pedido:\n\n${sel.map(i=>`• ${cart[i.id]} × ${MOD[modDe(i)].nombre} ${nombre(i.sabor)} ${i.emoji||''}${i.ice?'❄️':''}`).join('\n')}${tc.ofertas.filter(o=>o.combos).map(o=>`\nOferta ${MOD[o.m].nombre} ${o.pr.n} × ${money(o.pr.precio)} (${o.combos} ${o.combos>1?'veces':'vez'})`).join('').replace(/^/,tc.combos?'\n':'')}\n\nTotal: ${money(t)}${String(CAT?.alias||'').trim()?`\nPago por Mercado Pago al alias: ${String(CAT.alias).trim()}`:''}`;
     a.href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(txt)}`; a.setAttribute('aria-disabled','false');
   } else { a.href='#'; a.setAttribute('aria-disabled','true'); }
 }
