@@ -69,6 +69,43 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .logo svg{height:1.25em;width:auto;margin:0 .02em;transform:translateY(.1em)}
 .models{margin:4px 0 0;font-weight:600;font-size:14.5px;color:var(--muted)}
 .offers{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin-top:6px}
+/* arranque: título, precio grande y vapes */
+.hero .door{max-width:980px;justify-items:stretch;text-align:left;padding:18px 22px 24px;gap:6px}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo-sm{font-size:clamp(44px,12vw,60px);justify-content:flex-start;padding-bottom:.1em}
+.h-main{display:grid;grid-template-columns:1.15fr .85fr;gap:10px 24px;align-items:center}
+.h-txt{display:grid;gap:10px;justify-items:start}
+.h-title{margin:6px 0 0;font-family:var(--display);font-weight:900;font-size:clamp(40px,10.5vw,66px);line-height:.86;text-transform:uppercase;color:var(--ink);letter-spacing:-.005em}
+.hero .models{margin:0;font-size:16px;color:var(--ink);font-weight:600}
+.hero .chips{justify-content:flex-start}
+.h-buy{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;margin-top:4px}
+.h-price{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(46px,12vw,72px);line-height:.9;color:var(--ink)}
+.h-price small{font-family:var(--body);font-size:16px;font-weight:600;color:var(--muted);margin-left:6px}
+.h-buy .offers{margin:0;justify-content:flex-start}
+.h-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:4px}
+.h-go{display:inline-block;border-radius:12px;padding:12px 20px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.h-wa{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.h-pics{position:relative;height:300px;display:flex;align-items:flex-end;justify-content:center}
+.h-pics img{height:250px;width:auto;filter:drop-shadow(0 18px 22px rgba(14,42,68,.28))}
+.h-pics img:nth-child(1){transform:translateX(30px) rotate(-8deg);z-index:1}
+.h-pics img:nth-child(2){height:290px;z-index:2}
+.h-pics img:nth-child(3){transform:translateX(-30px) rotate(8deg);z-index:1}
+@media (max-width:720px){
+  .h-main{grid-template-columns:1fr}
+  .h-pics{order:-1;height:170px;margin-top:2px}
+  .h-pics img{height:140px}.h-pics img:nth-child(2){height:165px}
+  .h-pics img:nth-child(1){transform:translateX(22px) rotate(-8deg)}.h-pics img:nth-child(3){transform:translateX(-22px) rotate(8deg)}
+}
+/* tarjetas compactas de a 4 en pantallas grandes */
+@media (min-width:980px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .card{grid-template-columns:52px 1fr;gap:10px;padding:12px 12px 12px 10px}
+  .slot{height:96px}.slot img{height:80px}
+  .card .name{font-size:20px}
+  .card .price{font-size:22px}
+  .card .add{padding:9px 12px}
+  .card .qty button{width:34px;height:34px}
+}
 .offers .offer:nth-child(2){transform:rotate(2deg)}
 .offers .offer{padding:10px 16px 10px}.offers .offer .n{font-size:clamp(34px,9vw,50px)}.offers .offer .x{font-size:clamp(20px,5vw,28px)}.offers .offer .p{font-size:clamp(30px,8vw,44px)}
 /* solapas por modelo */
@@ -224,7 +261,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .meter span:last-child em{transform:translateX(-100%)}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 .ac-note{background:var(--frost);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted)}
-.join{max-width:640px;margin:4px auto 2px;background:var(--brand);color:#fff;border-radius:20px;padding:14px 14px 14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 10px 24px -14px rgba(215,20,26,.6)}
+.join{max-width:980px;margin:4px auto 2px;background:var(--brand);color:#fff;border-radius:20px;padding:14px 14px 14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 10px 24px -14px rgba(215,20,26,.6)}
 .join-txt{flex:1 1 220px;min-width:0}
 .join h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(24px,6.4vw,30px);line-height:.95;text-transform:uppercase}
 .join p{margin:4px 0 0;font-size:13.5px;line-height:1.35;color:#ffe3e4}
@@ -272,15 +309,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 
 <header class="wrap hero">
   <div class="door">
-    <h1 class="logo" aria-label="vap.dm"><span aria-hidden="true">vap</span><svg viewBox="0 0 58 270" aria-hidden="true"><path d="M30 70 C 18 56, 42 46, 30 30 C 22 20, 34 10, 30 2" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/><path d="M19 92 L39 92 L35 76 L23 76 Z" fill="#1a1a1a"/><rect x="4" y="92" width="50" height="170" rx="16" fill="currentColor"/><rect x="16" y="200" width="26" height="34" rx="7" fill="#fff"/><rect x="21" y="207" width="16" height="5" rx="2.5" fill="currentColor"/><rect x="21" y="217" width="10" height="5" rx="2.5" fill="currentColor"/><rect x="11" y="104" width="7" height="80" rx="3.5" fill="#fff" opacity=".35"/></svg><span aria-hidden="true">dm</span></h1>
-    <p class="models">Elf Bar Ice King y EBCREATE BC Pro, 40.000 puffs</p>
-    <div class="chips">
-      <span class="chip"><span class="dot"></span>En stock ahora</span>
-      <span class="chip" id="chip-n">— sabores</span>
-      <span class="chip" id="chip-p" hidden></span>
-      <button type="button" class="chip acct" id="ac-go">Mis puntos</button>
+    <div class="h-top"><div class="logo logo-sm" aria-label="vap.dm"><span aria-hidden="true">vap</span><svg viewBox="0 0 58 270" aria-hidden="true"><path d="M30 70 C 18 56, 42 46, 30 30 C 22 20, 34 10, 30 2" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/><path d="M19 92 L39 92 L35 76 L23 76 Z" fill="#1a1a1a"/><rect x="4" y="92" width="50" height="170" rx="16" fill="currentColor"/><rect x="16" y="200" width="26" height="34" rx="7" fill="#fff"/><rect x="21" y="207" width="16" height="5" rx="2.5" fill="currentColor"/><rect x="21" y="217" width="10" height="5" rx="2.5" fill="currentColor"/><rect x="11" y="104" width="7" height="80" rx="3.5" fill="#fff" opacity=".35"/></svg><span aria-hidden="true">dm</span></div><button type="button" class="chip acct" id="ac-go">Mis puntos</button></div>
+    <div class="h-main">
+      <div class="h-txt">
+        <h1 class="h-title">Vapes 40.000 puffs</h1>
+        <p class="models">Elf Bar Ice King y EBCREATE BC Pro</p>
+        <div class="chips">
+          <span class="chip"><span class="dot"></span>En stock ahora</span>
+          <span class="chip" id="chip-n">— sabores</span>
+        </div>
+        <div class="h-buy">
+          <p class="h-price" id="chip-p" hidden></p>
+          <div class="offers" id="promos"></div>
+        </div>
+        <div class="h-acts"><a class="h-go" href="#tabs">Ver sabores</a><a class="h-wa" id="h-wa" href="#" target="_blank" rel="noopener" hidden>Consultar por WhatsApp</a></div>
+      </div>
+      <div class="h-pics" id="h-pics" aria-hidden="true"></div>
     </div>
-    <div class="offers" id="promos"></div>
   </div>
 </header>
 
@@ -383,7 +428,10 @@ const cartDe = m => items().filter(i=>modDe(i)===m).reduce((a,i)=>a+(cart[i.id]|
 function header(){
   const n=items().length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
   const ps=[...new Set(items().map(i=>i.precio).filter(Boolean))];
-  $('chip-p').hidden=!ps.length; if(ps.length) $('chip-p').innerHTML = ps.length===1 ? `<b>${money(ps[0])}</b>&nbsp;c/u` : `desde&nbsp;<b>${money(Math.min(...ps))}</b>`;
+  $('chip-p').hidden=!ps.length; if(ps.length) $('chip-p').innerHTML = ps.length===1 ? `<span class="num">${money(ps[0])}</span><small>c/u</small>` : `<small style="margin:0 6px 0 0">desde</small><span class="num">${money(Math.min(...ps))}</span>`;
+  { const vistos=new Set(), fotos=[]; for(const i of items()){ const m=modeloDe(i.sabor); if(!vistos.has(m)){ vistos.add(m); fotos.push(m); } if(fotos.length===3) break; }
+    const k=fotos.join('|'); if($('h-pics').dataset.k!==k){ $('h-pics').dataset.k=k; $('h-pics').innerHTML=fotos.map(m=>`<img src="vape-${m}.png?v=2" alt="" width="152" height="316" decoding="async">`).join(''); } }
+  { const tel=String(CAT?.telefono||'').replace(/\D/g,''); $('h-wa').hidden=!tel; if(tel) $('h-wa').href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent('Hola! Quiero consultar por los vapes 👋')}`; }
   $('promos').innerHTML = ['ik','bc'].filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
     if(pr) return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="big"><span class="n">${pr.n}</span><span class="x">×</span><span class="p num">${money(pr.precio)}</span></div><div class="sub">${esc(pr.resto||`${pr.n} sabores a elección`)}</div></div>`;
     return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="txt">${esc(t)}</div></div>`; }).join('');
