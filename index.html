@@ -270,6 +270,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .join-go:active{transform:translateY(1px)}
 .join-in{border:0;background:none;color:#fff;font-weight:600;font-size:13.5px;text-decoration:underline;padding:8px}
 .join-go:focus-visible,.join-in:focus-visible{outline:3px solid var(--tag);outline-offset:3px}
+.note-agot{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#fff7d6;color:var(--tag-ink);font-size:14px;font-weight:600}
 .how{margin:18px auto 0;max-width:760px;padding:18px 18px 16px;border-radius:20px;background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95)}
 .how h2{margin:0 0 10px;font-family:var(--display);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
 .how ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:paso;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
@@ -407,7 +408,7 @@ function fridge(colors){
   $('fridge').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 fridge([]);
-let CAT=null, cart={}, filtro='todos', modelo=ls.get('ik_mod')||'';
+let CAT=null, cart={}, filtro='todos', modelo=ls.get('ik_mod')||'', modeloElegido=false;
 try{ cart=JSON.parse(ls.get('ik_cart')||'{}')||{}; }catch(e){ cart={}; }
 
 if(ls.get('ik_18')!=='1') $('gate').hidden=false;
@@ -465,13 +466,14 @@ function render(){
   rfBanner(); header(); fridge(items().map(colorCard));
   const ids=new Set(items().map(i=>i.id)); for(const k of Object.keys(cart)) if(!ids.has(k)) delete cart[k];
   const mods=['ik','bc'].filter(m=>todos().some(i=>modDe(i)===m));
-  if(!mods.includes(modelo) || !items().some(i=>modDe(i)===modelo)) modelo = mods.find(m=>items().some(i=>modDe(i)===m)) || mods[0] || 'ik';
+  // al entrar se abre un modelo con stock; si el cliente toca otro (aunque esté agotado), se respeta para que vea los sabores
+  if(!mods.includes(modelo) || (!modeloElegido && !items().some(i=>modDe(i)===modelo))) modelo = mods.find(m=>items().some(i=>modDe(i)===m)) || mods[0] || 'ik';
   $('tabs').innerHTML = mods.map(m=>{ const g=items().filter(i=>modDe(i)===m); const ps=g.map(i=>i.precio).filter(Boolean); const en=cartDe(m);
-    return `<button class="tab" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}"><small>${MOD[m].marca}</small><b>${MOD[m].nombre}</b>${g.length} sabor${g.length===1?'':'es'}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
+    return `<button class="tab" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}"><small>${MOD[m].marca}</small><b>${MOD[m].nombre}</b>${g.length?`${g.length} sabor${g.length===1?'':'es'}`:`${todos().filter(i=>modDe(i)===m).length} sabores · sin stock`}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
   $('panel').setAttribute('aria-labelledby','tab-'+modelo);
   { const ps=[...new Set(items().filter(i=>modDe(i)===modelo).map(i=>i.precio).filter(Boolean))]; const pr=promo(modelo);
     $('tab-info').innerHTML = `${MOD[modelo].marca} ${MOD[modelo].nombre} 40K${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.tab; ls.set('ik_mod',modelo); render(); });
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.tab; modeloElegido=true; ls.set('ik_mod',modelo); render(); });
   const list=[...items(),...todos().filter(i=>i.agotado)].filter(i=> (filtro==='todos' || (filtro==='ice'? i.ice : !i.ice)) && modDe(i)===modelo);
   const card = i=>{ const q=cart[i.id]||0; return `
     <article class="card ${q?'in':''}${i.agotado?' out':''}" style="--c:${colorCard(i)}">
@@ -481,7 +483,8 @@ function render(){
         ${q?`<div class="qty"><button data-m="${esc(i.id)}" aria-label="Quitar uno de ${esc(i.sabor)}">−</button><span class="num">${q}</span><button data-p="${esc(i.id)}" aria-label="Agregar uno de ${esc(i.sabor)}" ${i.max&&q>=i.max?'disabled':''}>+</button></div>`
            :(i.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" data-p="${esc(i.id)}">Agregar</button>`)}</div></div>
     </article>`; };
-  $('list').innerHTML = list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<p class="msg">${items().length?'No hay sabores en este filtro.':'Por ahora no hay sabores en stock. Escribinos y te avisamos cuando lleguen.'}</p>`;
+  const sinStockMod = !items().some(i=>modDe(i)===modelo);
+  $('list').innerHTML = list.length ? `${sinStockMod?`<p class="note-agot">Ahora no hay ${MOD[modelo].nombre} en stock. Estos son los sabores que traemos: escribinos y te avisamos cuando vuelvan.</p>`:''}<div class="grid">${list.map(card).join('')}</div>` : `<p class="msg">${items().length?'No hay sabores en este filtro.':'Por ahora no hay sabores en stock. Escribinos y te avisamos cuando lleguen.'}</p>`;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const it=items().find(x=>x.id===b.dataset.p); const q=(cart[it.id]||0)+1; if(it.max&&q>it.max) return; cart[it.id]=q; save(); render(); spin(it.id); const c=$('cart'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const k=b.dataset.m; cart[k]=(cart[k]||0)-1; if(cart[k]<=0) delete cart[k]; save(); render(); });
   { const e=String(CAT.entrega||'').trim(); $('how-ent').hidden=!e; $('how-ent').textContent=e; }
