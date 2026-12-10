@@ -85,17 +85,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .h-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:4px}
 .h-go{display:inline-block;border-radius:12px;padding:12px 20px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
 .h-wa{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.h-pics{position:relative;height:300px;display:flex;align-items:flex-end;justify-content:center}
-.h-pics img{height:250px;width:auto;filter:drop-shadow(0 18px 22px rgba(14,42,68,.28))}
-.h-pics img:nth-child(1){transform:translateX(30px) rotate(-8deg);z-index:1}
-.h-pics img:nth-child(2){height:290px;z-index:2}
-.h-pics img:nth-child(3){transform:translateX(-30px) rotate(8deg);z-index:1}
-@media (max-width:720px){
-  .h-main{grid-template-columns:1fr}
-  .h-pics{order:-1;height:170px;margin-top:2px}
-  .h-pics img{height:140px}.h-pics img:nth-child(2){height:165px}
-  .h-pics img:nth-child(1){transform:translateX(22px) rotate(-8deg)}.h-pics img:nth-child(3){transform:translateX(-22px) rotate(8deg)}
-}
+.h-side{display:grid;gap:12px;align-content:center}
+.h-top1{--c:var(--brand);border-radius:20px;padding:16px 16px 14px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);display:grid;gap:6px;box-shadow:0 14px 30px -22px rgba(14,42,68,.5)}
+.h-top1 .k{font-size:13px;font-weight:700;color:var(--brand)}
+.h-top1 h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(28px,7vw,38px);line-height:.92;text-transform:uppercase;color:var(--ink)}
+.h-top1 .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.h-top1 .meta span{color:var(--muted);font-size:14px;font-weight:600}
+.h-top1 .meta b{font-family:var(--display);font-size:26px;color:var(--ink)}
+.h-top1 .add{justify-self:start}
+.h-pts{border-radius:20px;padding:16px;background:var(--ink);color:#fff;display:grid;gap:8px}
+.h-pts .k{font-size:13px;font-weight:700;color:var(--tag)}
+.h-pts h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(24px,6vw,30px);line-height:.95;text-transform:uppercase}
+.h-pts p{margin:0;font-size:13.5px;line-height:1.4;color:#c9d6df}
+.h-bar{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.h-bar i{position:absolute;inset:0 auto 0 0;background:var(--tag);border-radius:6px;transition:width .6s ease}
+.h-bar-l{display:flex;justify-content:space-between;font-size:12px;color:#9fb3c1}
+.h-pts .acts{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:2px}
+.h-pts .go{border:0;border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:800}
+.h-pts .in{border:0;background:none;color:#fff;font-weight:600;font-size:13.5px;text-decoration:underline;padding:6px}
+@media (prefers-reduced-motion:reduce){.h-bar i{transition:none}}
+@media (max-width:720px){ .h-main{grid-template-columns:1fr} }
 /* tarjetas compactas de a 4 en pantallas grandes */
 @media (min-width:980px){
   .grid{grid-template-columns:repeat(4,1fr)}
@@ -325,7 +334,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
         </div>
         <div class="h-acts"><a class="h-go" href="#tabs">Ver sabores</a><a class="h-wa" id="h-wa" href="#" target="_blank" rel="noopener" hidden>Consultar por WhatsApp</a></div>
       </div>
-      <div class="h-pics" id="h-pics" aria-hidden="true"></div>
+      <div class="h-side">
+        <article class="h-top1" id="h-top" hidden></article>
+        <article class="h-pts" id="h-pts"></article>
+      </div>
     </div>
   </div>
 </header>
@@ -430,10 +442,14 @@ function header(){
   const n=items().length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
   const ps=[...new Set(items().map(i=>i.precio).filter(Boolean))];
   $('chip-p').hidden=!ps.length; if(ps.length) $('chip-p').innerHTML = ps.length===1 ? `<span class="num">${money(ps[0])}</span><small>c/u</small>` : `<small style="margin:0 6px 0 0">desde</small><span class="num">${money(Math.min(...ps))}</span>`;
-  { // arranque: Ice King rojo y blanco en el medio (en alta calidad) y un EBCREATE de cada lado, de los que hay en stock
-    const bcs=[...new Set(items().filter(i=>esBC(i.sabor)).map(i=>modeloDe(i.sabor)))]; const izq=bcs[0]||'bc-blue', der=bcs[1]||bcs[0]||'bc-pink';
-    const fotos=[`vape-${izq}.png?v=2`, 'vape-ik-hd.png?v=1', `vape-${der}.png?v=2`]; const k=fotos.join('|');
-    if($('h-pics').dataset.k!==k){ $('h-pics').dataset.k=k; $('h-pics').innerHTML=fotos.map((src,n)=>`<img src="${src}" alt="" ${n===1?'width="578" height="1200"':'width="152" height="316"'} decoding="async">`).join(''); } }
+  { // el más pedido de la semana (con stock); si no hubo ventas, el que más stock tiene
+    const top=[...items()].sort((x,y)=>(y.v7||0)-(x.v7||0) || (y.max||0)-(x.max||0))[0]; const el=$('h-top'); el.hidden=!top;
+    if(top){ const q=cart[top.id]||0; el.style.setProperty('--c', colorCard(top));
+      el.innerHTML=`<span class="k">${(top.v7||0)>0?'El más pedido de la semana':'Recomendado de hoy'}</span><h2>${esc(nombre(top.sabor))}</h2>
+        <div class="tags">${top.emoji?`<span class="tag emo" aria-hidden="true">${esc(top.emoji)}</span>`:''}${top.ice?'<span class="tag ice">❄ Ice</span>':''}${top.pocas?`<span class="tag low">Quedan ${top.max}</span>`:''}</div>
+        <div class="meta"><span>${MOD[modDe(top)].marca} ${MOD[modDe(top)].nombre}</span><b class="num">${top.precio?money(top.precio):''}</b></div>
+        ${q?`<span class="save">✓ ${q} en tu pedido</span>`:`<button class="add" data-p="${esc(top.id)}">Agregar al pedido</button>`}`; } }
+  try{ heroPts(); }catch(e){}
   { const tel=String(CAT?.telefono||'').replace(/\D/g,''); $('h-wa').hidden=!tel; if(tel) $('h-wa').href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent('Hola! Quiero consultar por los vapes 👋')}`; }
   $('promos').innerHTML = ['ik','bc'].filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
     if(pr) return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="big"><span class="n">${pr.n}</span><span class="x">×</span><span class="p num">${money(pr.precio)}</span></div><div class="sub">${esc(pr.resto||`${pr.n} sabores a elección`)}</div></div>`;
@@ -688,12 +704,31 @@ function cjBind(){
 }
 function acChip(){ const b=$('ac-go'); if(!b) return;
   b.innerHTML = ME ? (CTA && CTA.clienteId!=null ? `<b class="num">${pts(CTA.puntos||0)}</b> puntos` : 'Mi cuenta') : 'Mis puntos';
-  $('join').hidden = !!ME;
+  $('join').hidden = true;
+  try{ heroPts(); }catch(e){}
   try{ updCart(); }catch(e){} }
 function ptsCart(t,u){ const el=$('cart-pts'); if(!el) return;
   if(!(ME && CTA && CTA.clienteId!=null)){ el.hidden=true; return; }
   const p=Number(CTA.puntos)||0; const gana=Math.floor((t||0)/100);
   el.textContent = u ? `Tenés ${pts(p)} pts · este pedido suma +${pts(gana)}` : `Tenés ${pts(p)} puntos`; el.hidden=false; }
+function heroPts(){ const el=$('h-pts'); if(!el) return;
+  const linked = ME && CTA && CTA.clienteId!=null; const p = linked ? (Number(CTA.puntos)||0) : 0;
+  const meta = p>=CANJE_BC ? CANJE_IK : CANJE_BC; const pc=Math.min(100, p/meta*100);
+  if(linked){
+    el.innerHTML=`<span class="k">Tus puntos</span><h2><span class="num">${pts(p)}</span> puntos</h2>
+      <div class="h-bar" role="img" aria-label="${pts(p)} de ${pts(meta)} puntos"><i style="width:${pc.toFixed(1)}%"></i></div>
+      <div class="h-bar-l"><span>0</span><span>${meta===CANJE_BC?'EBCREATE':'Ice King'} ${pts(meta)}</span></div>
+      <p>${p>=CANJE_IK?'Ya podés canjear un Ice King o un EBCREATE.':p>=CANJE_BC?`Ya podés canjear un EBCREATE. Te faltan ${pts(CANJE_IK-p)} para un Ice King.`:`Te faltan ${pts(CANJE_BC-p)} puntos para tu próximo vape gratis.`}</p>
+      <div class="acts"><button type="button" class="go" data-hp="ver">Ver mis puntos</button></div>`;
+  } else {
+    el.innerHTML=`<span class="k">Tu próximo vape gratis</span><h2>Sumá puntos con cada compra</h2>
+      <div class="h-bar" role="img" aria-label="Empezás en 0 puntos"><i style="width:${ME?pc.toFixed(1):'6'}%"></i></div>
+      <div class="h-bar-l"><span>0</span><span>EBCREATE gratis · ${pts(CANJE_BC)}</span></div>
+      <p>1 punto cada $100 que pagás. Los puntos no vencen.</p>
+      <div class="acts">${ME?`<button type="button" class="go" data-hp="ver">Mi cuenta</button>`:`<button type="button" class="go" data-hp="alta">Crear cuenta</button><button type="button" class="in" data-hp="login">Ya tengo cuenta</button>`}</div>`;
+  }
+  el.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>acOpen(b.dataset.hp==='ver'?undefined:b.dataset.hp));
+}
 function acOpen(modo){ if(modo) acModo=modo; acRender(); $('ac-sheet').hidden=false; setTimeout(()=>{ const f=$('ac-card').querySelector('input,button'); f&&f.focus(); },50); }
 function acClose(){ $('ac-sheet').hidden=true; ($('join').hidden?$('ac-go'):$('join-go')).focus(); }
 const authErr = c => ({'auth/email-already-in-use':'Ya hay una cuenta con ese mail. Entrá con "Ya tengo cuenta".','auth/invalid-email':'Revisá el mail.','auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.','auth/invalid-credential':'El mail o la contraseña no coinciden.','auth/wrong-password':'El mail o la contraseña no coinciden.','auth/user-not-found':'No hay ninguna cuenta con ese mail.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos y probá de nuevo.','auth/network-request-failed':'Sin conexión. Revisá internet y probá de nuevo.'})[c] || 'No se pudo completar. Probá de nuevo en un rato.';
