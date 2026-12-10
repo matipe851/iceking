@@ -429,7 +429,8 @@ function header(){
   const n=items().length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
   const ps=[...new Set(items().map(i=>i.precio).filter(Boolean))];
   $('chip-p').hidden=!ps.length; if(ps.length) $('chip-p').innerHTML = ps.length===1 ? `<span class="num">${money(ps[0])}</span><small>c/u</small>` : `<small style="margin:0 6px 0 0">desde</small><span class="num">${money(Math.min(...ps))}</span>`;
-  { const vistos=new Set(), fotos=[]; for(const i of items()){ const m=modeloDe(i.sabor); if(!vistos.has(m)){ vistos.add(m); fotos.push(m); } if(fotos.length===3) break; }
+  { // arranque: siempre Ice King adelante (el del medio), más uno de cada costado; el de la derecha es un BC Pro si hay en stock
+    const bc=items().find(i=>esBC(i.sabor)); const fotos=['blue','purple', bc?modeloDe(bc.sabor):'red'];
     const k=fotos.join('|'); if($('h-pics').dataset.k!==k){ $('h-pics').dataset.k=k; $('h-pics').innerHTML=fotos.map(m=>`<img src="vape-${m}.png?v=2" alt="" width="152" height="316" decoding="async">`).join(''); } }
   { const tel=String(CAT?.telefono||'').replace(/\D/g,''); $('h-wa').hidden=!tel; if(tel) $('h-wa').href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent('Hola! Quiero consultar por los vapes 👋')}`; }
   $('promos').innerHTML = ['ik','bc'].filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
