@@ -430,9 +430,10 @@ function header(){
   const n=items().length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
   const ps=[...new Set(items().map(i=>i.precio).filter(Boolean))];
   $('chip-p').hidden=!ps.length; if(ps.length) $('chip-p').innerHTML = ps.length===1 ? `<span class="num">${money(ps[0])}</span><small>c/u</small>` : `<small style="margin:0 6px 0 0">desde</small><span class="num">${money(Math.min(...ps))}</span>`;
-  { // arranque: siempre Ice King adelante (el del medio), más uno de cada costado; el de la derecha es un BC Pro si hay en stock
-    const bc=items().find(i=>esBC(i.sabor)); const fotos=['blue','purple', bc?modeloDe(bc.sabor):'red'];
-    const k=fotos.join('|'); if($('h-pics').dataset.k!==k){ $('h-pics').dataset.k=k; $('h-pics').innerHTML=fotos.map(m=>`<img src="vape-${m}.png?v=2" alt="" width="152" height="316" decoding="async">`).join(''); } }
+  { // arranque: Ice King rojo y blanco en el medio (en alta calidad) y un EBCREATE de cada lado, de los que hay en stock
+    const bcs=[...new Set(items().filter(i=>esBC(i.sabor)).map(i=>modeloDe(i.sabor)))]; const izq=bcs[0]||'bc-blue', der=bcs[1]||bcs[0]||'bc-pink';
+    const fotos=[`vape-${izq}.png?v=2`, 'vape-ik-hd.png?v=1', `vape-${der}.png?v=2`]; const k=fotos.join('|');
+    if($('h-pics').dataset.k!==k){ $('h-pics').dataset.k=k; $('h-pics').innerHTML=fotos.map((src,n)=>`<img src="${src}" alt="" ${n===1?'width="578" height="1200"':'width="152" height="316"'} decoding="async">`).join(''); } }
   { const tel=String(CAT?.telefono||'').replace(/\D/g,''); $('h-wa').hidden=!tel; if(tel) $('h-wa').href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent('Hola! Quiero consultar por los vapes 👋')}`; }
   $('promos').innerHTML = ['ik','bc'].filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
     if(pr) return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="big"><span class="n">${pr.n}</span><span class="x">×</span><span class="p num">${money(pr.precio)}</span></div><div class="sub">${esc(pr.resto||`${pr.n} sabores a elección`)}</div></div>`;
