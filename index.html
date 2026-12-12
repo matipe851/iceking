@@ -70,6 +70,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .models{margin:4px 0 0;font-weight:600;font-size:14.5px;color:var(--muted)}
 .offers{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin-top:6px}
 /* arranque: título, precio grande y vapes */
+.xmas{position:absolute;left:0;right:0;top:0;height:46px;pointer-events:none;border-radius:28px 28px 0 0;overflow:hidden}
+.xmas svg{display:block}
+.xmas .b{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.xmas .b{animation:none}}
+.xmas-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--brand)}
+.hero .door.navi{position:relative;padding-top:40px}
 .hero .door{max-width:980px;justify-items:stretch;text-align:left;padding:18px 22px 24px;gap:6px}
 .h-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo-sm{font-size:clamp(44px,12vw,60px);justify-content:flex-start;padding-bottom:.1em}
@@ -326,6 +333,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 
 <header class="wrap hero">
   <div class="door">
+    <div class="xmas" id="xmas" aria-hidden="true" hidden></div>
     <div class="h-top"><div class="logo logo-sm" aria-label="vap.dm"><span aria-hidden="true">vap</span><svg viewBox="0 0 58 270" aria-hidden="true"><path d="M30 70 C 18 56, 42 46, 30 30 C 22 20, 34 10, 30 2" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/><path d="M19 92 L39 92 L35 76 L23 76 Z" fill="#1a1a1a"/><rect x="4" y="92" width="50" height="170" rx="16" fill="currentColor"/><rect x="16" y="200" width="26" height="34" rx="7" fill="#fff"/><rect x="21" y="207" width="16" height="5" rx="2.5" fill="currentColor"/><rect x="21" y="217" width="10" height="5" rx="2.5" fill="currentColor"/><rect x="11" y="104" width="7" height="80" rx="3.5" fill="#fff" opacity=".35"/></svg><span aria-hidden="true">dm</span></div><button type="button" class="chip acct" id="ac-go">Mis puntos</button></div>
     <div class="h-main">
       <div class="h-txt">
@@ -334,6 +342,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
         <div class="chips">
           <span class="chip"><span class="dot"></span>En stock ahora</span>
           <span class="chip" id="chip-n">— sabores</span>
+          <span class="xmas-tag" id="xmas-tag" hidden>🎄 Felices fiestas</span>
         </div>
         <div class="h-buy">
           <p class="h-price" id="chip-p" hidden></p>
@@ -829,6 +838,17 @@ function acStart(){
     acChip(); if(!$('ac-sheet').hidden) acRender();
   });
 }
+// ---------- Decoración navideña: se ve hasta el 25 de diciembre y después se apaga sola ----------
+(function(){ const hoy=new Date(); const fin=new Date(2026,11,26); if(hoy>=fin) return;
+  const el=document.getElementById('xmas'); const cols=['#d7141a','#ffffff','#f2b705','#1f8a4c'];
+  el.hidden=false; el.parentElement.classList.add('navi'); document.getElementById('xmas-tag').hidden=false;
+  const draw=()=>{ const W=Math.max(300, el.clientWidth||600), n=Math.max(8, Math.round(W/46));
+    let path=`M0 6`; for(let i=0;i<n;i++){ const x0=i*W/n, x1=(i+1)*W/n; path+=` Q${(x0+x1)/2} 22 ${x1} 6`; }
+    const bulbs=Array.from({length:n},(_,i)=>{ const x=(i+.5)*W/n, y=14, c=cols[i%cols.length];
+      return `<g class="b" style="animation-delay:${(i%4)*0.6}s"><rect x="${x-2.2}" y="${y-1}" width="4.4" height="4" rx="1" fill="#2b3a44"/><ellipse cx="${x}" cy="${y+10}" rx="5.2" ry="8" fill="${c}" stroke="${c==='#ffffff'?'#c9d3da':'none'}" stroke-width="1"/><ellipse cx="${x-1.6}" cy="${y+7}" rx="1.4" ry="2.6" fill="#fff" opacity=".55"/></g>`; }).join('');
+    el.innerHTML=`<svg viewBox="0 0 ${W} 46" width="${W}" height="46"><path d="${path}" fill="none" stroke="#2b3a44" stroke-width="1.6"/>${bulbs}</svg>`; };
+  draw(); let t=null; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(draw,150); });
+})();
 try{
   firebase.initializeApp(window.FIREBASE_CONFIG);
   try{ acStart(); }catch(e){ console.error(e); }
