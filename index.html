@@ -80,6 +80,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .gifts svg{display:block;filter:drop-shadow(0 6px 8px rgba(14,42,68,.22))}
 .xmas-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--brand)}
 .hero .door.navi{position:relative;padding-top:40px}
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.logo svg.gorro{overflow:visible}
+.acebo{display:inline-block;vertical-align:-.12em;margin-left:.3em;width:1.05em;height:1.05em}
 .hero .door{max-width:980px;justify-items:stretch;text-align:left;padding:18px 22px 24px;gap:6px}
 .h-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo-sm{font-size:clamp(44px,12vw,60px);justify-content:flex-start;padding-bottom:.1em}
@@ -346,7 +349,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
         <div class="chips">
           <span class="chip"><span class="dot"></span>En stock ahora</span>
           <span class="chip" id="chip-n">— sabores</span>
-          <span class="xmas-tag" id="xmas-tag" hidden>🎁 Felices fiestas</span>
+          <span class="xmas-tag" id="xmas-tag" hidden>🎄 Felices fiestas 🎁</span>
         </div>
         <div class="h-buy">
           <p class="h-price" id="chip-p" hidden></p>
@@ -857,6 +860,26 @@ function acStart(){
   document.getElementById('gifts-l').innerHTML = gift(46,40,'#d7141a','#ffffff',-6)+gift(34,28,'#ffffff','#d7141a',4);
   document.getElementById('gifts-r').innerHTML = gift(30,26,'#f2b705','#1f8a4c',-5)+gift(44,38,'#1f8a4c','#f2b705',5);
   document.getElementById('gifts-l').hidden=false; document.getElementById('gifts-r').hidden=false;
+  // gorro de Papá Noel sobre el vape del logo
+  document.querySelectorAll('.logo svg').forEach(sv=>{ const humo=sv.querySelector('path'); if(humo) humo.style.display='none'; sv.classList.add('gorro');
+    sv.insertAdjacentHTML('beforeend',`<g><path d="M0 98 C 2 52, 34 18, 84 34 C 62 44, 54 66, 58 98 Z" fill="#b80f14"/><path d="M12 90 C 16 62, 40 40, 72 36" stroke="#fff" stroke-width="3" fill="none" opacity=".25" stroke-linecap="round"/><rect x="-6" y="82" width="70" height="28" rx="14" fill="#fff" stroke="#dfe6ea" stroke-width="2"/><circle cx="84" cy="34" r="14" fill="#fff" stroke="#dfe6ea" stroke-width="1.5"/></g>`); });
+  // acebo en "Cómo comprar"
+  const acebo='<svg class="acebo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 22 C 12 10, 2 14, 2 14 C 6 16, 4 20, 7 22 C 4 24, 8 28, 6 31 C 12 29, 18 30, 20 22 Z" fill="#1f8a4c"/><path d="M20 22 C 28 10, 38 14, 38 14 C 34 16, 36 20, 33 22 C 36 24, 32 28, 34 31 C 28 29, 22 30, 20 22 Z" fill="#17703d"/><circle cx="17" cy="24" r="4.5" fill="#d7141a"/><circle cx="23.5" cy="24.5" r="4.5" fill="#d7141a"/><circle cx="20" cy="19" r="4.5" fill="#b80f14"/></svg>';
+  const hh=document.getElementById('how-h'); if(hh) hh.insertAdjacentHTML('beforeend',acebo);
+  // nieve cayendo
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const cv=document.createElement('canvas'); cv.id='nieve'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
+    const cx=cv.getContext('2d'); let W,H,dpr; const fl=[];
+    const size=()=>{ dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); };
+    size(); addEventListener('resize',size);
+    const N=Math.round(Math.min(70, W/14));
+    for(let i=0;i<N;i++) fl.push({x:Math.random()*W,y:Math.random()*H,r:1.4+Math.random()*2.8,v:.35+Math.random()*.8,o:Math.random()*6.28});
+    const loop=()=>{ cx.clearRect(0,0,W,H);
+      for(const f of fl){ f.y+=f.v; f.o+=.012; f.x+=Math.sin(f.o)*.4; if(f.y>H+6){ f.y=-6; f.x=Math.random()*W; }
+        cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fillStyle='rgba(255,255,255,.92)'; cx.shadowColor='rgba(90,120,150,.55)'; cx.shadowBlur=3; cx.fill(); }
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
 })();
 try{
   firebase.initializeApp(window.FIREBASE_CONFIG);
