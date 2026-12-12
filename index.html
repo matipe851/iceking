@@ -104,7 +104,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .h-pts .go{border:0;border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:800}
 .h-pts .in{border:0;background:none;color:#fff;font-weight:600;font-size:13.5px;text-decoration:underline;padding:6px}
 @media (prefers-reduced-motion:reduce){.h-bar i{transition:none}}
-@media (max-width:720px){ .h-main{grid-template-columns:1fr} }
+@media (max-width:720px){
+  .h-main{grid-template-columns:1fr}
+  .h-pts{order:-1}
+  .h-pts .acts{display:grid;grid-template-columns:1fr;gap:4px}
+  .h-pts .go{padding:13px 16px;font-size:16px}
+  .h-txt{gap:8px}
+}
 /* tarjetas compactas de a 4 en pantallas grandes */
 @media (min-width:980px){
   .grid{grid-template-columns:repeat(4,1fr)}
@@ -255,6 +261,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 /* cuenta y puntos */
 .chip.acct{border-color:var(--brand);color:var(--brand);background:#fff;font-weight:700}
 .chip.acct b{color:var(--brand)}
+.chip.acct.out{background:var(--brand);color:#fff;border-color:var(--brand);padding:9px 14px;font-size:14px}
 .sheet-card input[type=email],.sheet-card input[type=password]{width:100%;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--frost);color:var(--ink)}
 .ac-switch{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--frost)}
 .ac-switch button{flex:1;border:0;border-radius:11px;padding:10px;font-weight:600;background:transparent;color:var(--muted)}
@@ -703,7 +710,8 @@ function cjBind(){
   c.querySelectorAll('[data-cj-sab]').forEach(b=>b.onclick=()=>{ cjSab=b.dataset.cjSab; acRender(); c.querySelector(`[data-cj-sab="${CSS.escape(cjSab)}"]`)?.focus(); });
 }
 function acChip(){ const b=$('ac-go'); if(!b) return;
-  b.innerHTML = ME ? (CTA && CTA.clienteId!=null ? `<b class="num">${pts(CTA.puntos||0)}</b> puntos` : 'Mi cuenta') : 'Mis puntos';
+  b.innerHTML = ME ? (CTA && CTA.clienteId!=null ? `<b class="num">${pts(CTA.puntos||0)}</b> puntos` : 'Mi cuenta') : 'Crear cuenta';
+  b.classList.toggle('out', !ME);
   $('join').hidden = true;
   try{ heroPts(); }catch(e){}
   try{ updCart(); }catch(e){} }
@@ -809,7 +817,7 @@ function acRender(){
   c.querySelectorAll('[data-ac-modo]').forEach(b=>b.onclick=()=>{ acModo=b.dataset.acModo; acRender(); const f=c.querySelector('input'); f&&f.focus(); });
   c.querySelectorAll('[data-ac-out]').forEach(b=>b.onclick=()=>firebase.auth().signOut());
 }
-$('ac-go').onclick=()=>acOpen();
+$('ac-go').onclick=()=>acOpen(ME?undefined:'alta');
 $('join-go').onclick=()=>acOpen('alta');
 $('join-in').onclick=()=>acOpen('login');
 $('ac-sheet').addEventListener('click',e=>{ if(e.target===$('ac-sheet')) acClose(); });
