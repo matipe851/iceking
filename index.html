@@ -518,7 +518,7 @@ function render(){
   const card = i=>{ const q=cart[i.id]||0; return `
     <article class="card ${q?'in':''}${i.agotado?' out':''}" style="--c:${colorCard(i)}">
       <div class="slot" data-slot="${esc(i.id)}"><img src="vape-${modeloDe(i.sabor)}.png?v=2" alt="" width="152" height="316" loading="lazy" decoding="async"></div>
-      <div><h2 class="name">${esc(nombre(i.sabor))}</h2>${descDe(i)?`<p class="desc">${esc(descDe(i))}</p>`:''}<div class="tags">${i.emoji?`<span class="tag emo" aria-hidden="true">${esc(i.emoji)}</span>`:''}${!i.agotado&&i.nuevo?'<span class="tag new">Recién llegado</span>':''}${i.ice?'<span class="tag ice">❄ Ice</span>':''}${i.agotado?'<span class="tag out">Sin stock</span>':''}${!i.agotado&&i.pocas?`<span class="tag low">${i.max?`Quedan ${i.max}`:'Últimas'}</span>`:''}</div>
+      <div><h2 class="name">${esc(nombre(i.sabor))}</h2>${descDe(i)?`<p class="desc">${esc(descDe(i))}</p>`:''}<div class="tags">${i.emoji?`<span class="tag emo" aria-hidden="true">${esc(i.emoji)}</span>`:''}${i.ice?'<span class="tag ice">❄ Ice</span>':''}${i.agotado?'<span class="tag out">Sin stock</span>':''}${!i.agotado&&i.pocas?`<span class="tag low">${i.max?`Quedan ${i.max}`:'Últimas'}</span>`:''}</div>
       <div class="foot"><span class="price num">${i.precio?money(i.precio):'Consultar'}</span>
         ${q?`<div class="qty"><button data-m="${esc(i.id)}" aria-label="Quitar uno de ${esc(i.sabor)}">−</button><span class="num">${q}</span><button data-p="${esc(i.id)}" aria-label="Agregar uno de ${esc(i.sabor)}" ${i.max&&q>=i.max?'disabled':''}>+</button></div>`
            :(i.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" data-p="${esc(i.id)}">Agregar</button>`)}</div></div>
