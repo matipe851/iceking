@@ -107,6 +107,10 @@ REELS['r7-ice-king-y-bc-pro']=dict(bg='#fff', ink='#1c1c1f', emoji='', mod='', l
   lista=[('Elf Bar Ice King ▸','#d7141a','#fff'),('Mango Magic','#ffb020','#1c1c1f'),('Miami Mint','#2bb673','#fff'),('Sour Strawberry Dragon','#e63b6f','#fff'),('Grape Ice','#6a2c91','#fff'),
          ('EBCREATE BC Pro ▸','#1c1c1f','#fff'),('Black Mint','#3a3a40','#fff'),('Golden Berry','#f2b705','#1c1c1f'),('Watermelon Ice','#ff5a6e','#fff'),('Blue Razz Ice','#1e6fe0','#fff')],
   cta=('Elegí', 'el tuyo'), cta_at=5.0, cta_sub='Ice King o BC Pro: pedí por WhatsApp desde el catálogo.')
+REELS['h1-stock-hoy']=dict(bg='#fff', ink='#1c1c1f', emoji='', mod='', lines=[], it_size=70, band='Stock de hoy ★ BC Pro ★ Ice King ★ ',
+  lista=[('Hay stock hoy ▸','#d7141a','#fff'),('Strawberry Raspberry Frost','#e63b6f','#fff'),('Watermelon Ice','#ff5a6e','#fff'),('Sour Apple Ice','#7cc242','#1c1c1f'),
+         ('Golden Berry','#f2b705','#1c1c1f'),('Black Mint','#3a3a40','#fff'),('Blue Razz Ice · el último','#1e6fe0','#fff'),('Tripleberry · el último','#6a2c91','#fff'),('Ice King ▸ consultá','#1c1c1f','#fff')],
+  cta=('Pedí', 'el tuyo'), cta_at=5.0, cta_sub='Elegí tu sabor en el catálogo y pedilo por WhatsApp.')
 if __name__ == '__main__':
     which = sys.argv[1]; mode = sys.argv[2] if len(sys.argv) > 2 else 'full'
     names = list(REELS) if which == 'all' else [which]
