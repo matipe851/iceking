@@ -843,7 +843,9 @@ function insHtml(){ const a=Array.isArray(CTA?.insignias)?CTA.insignias:[]; if(!
   return `<h3 class="ac-sub">Tus insignias</h3><div class="ins">${a.map(t=>`<span>${INS_EMO[t]||(/^Cliente desde/.test(t)?'📅':'⭐')} ${esc(t)}</span>`).join('')}</div>`; }
 function consHtml(){ const a=Array.isArray(CTA?.consumo)?CTA.consumo:[]; if(!a.length) return '';
   const tot=a.reduce((x,o)=>x+(Number(o.u)||0),0);
-  return `<h3 class="ac-sub">Lo que ya probaste</h3><p style="margin:0">${tot} vape${tot===1?'':'s'} · ${a.length} sabor${a.length===1?'':'es'}</p>
+  const total=Math.max(a.length,(CAT?.items||[]).length), pc=total?Math.min(100,a.length/total*100):0;
+  return `<h3 class="ac-sub">Lo que ya probaste</h3><p style="margin:0">${tot} vape${tot===1?'':'s'} · <b>${a.length}/${total} sabores probados</b></p>
+    <div class="h-bar" role="img" aria-label="${a.length} de ${total} sabores probados" style="background:var(--frost)"><i style="width:${pc.toFixed(1)}%"></i></div>
     <ul class="cons">${a.slice(0,12).map(o=>`<li><b>${esc(o.m)} ${esc(o.s)}</b><span>${Number(o.u)||0} u.</span></li>`).join('')}</ul>`; }
 function pedChip(){ const n=Number(CAT?.pedidosEntregados)||0, el=$('chip-ped'); if(!el) return; if(n<10){ el.hidden=true; return; }
   el.textContent=`🧾 ${new Intl.NumberFormat('es-AR').format(n)} pedidos entregados`; el.hidden=false; }
