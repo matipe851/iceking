@@ -961,7 +961,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ac-sheet').h
 function acStart(){
   firebase.auth().onAuthStateChanged(u=>{
     ME=u; CTA=null; if(CTA_OFF){ CTA_OFF(); CTA_OFF=null; }
-    if(u) CTA_OFF=firebase.firestore().doc('cuentas/'+u.uid).onSnapshot(d=>{ CTA=d.exists?d.data():null; acChip(); if(!$('ac-sheet').hidden) acRender(); try{ bvCheck(u.uid); }catch(e){} },()=>{});
+    if(u) CTA_OFF=firebase.firestore().doc('cuentas/'+u.uid).onSnapshot(d=>{ CTA=d.exists?d.data():null; if(CTA && CTA.bienvenida!=null) CTA.puntos=(Number(CTA.puntos)||0)+(Number(CTA.bienvenida)||0); acChip(); if(!$('ac-sheet').hidden) acRender(); try{ bvCheck(u.uid); }catch(e){} },()=>{});
     acChip(); if(!$('ac-sheet').hidden) acRender();
   });
 }
