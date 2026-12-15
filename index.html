@@ -845,8 +845,8 @@ function consHtml(){ const a=Array.isArray(CTA?.consumo)?CTA.consumo:[]; if(!a.l
   const tot=a.reduce((x,o)=>x+(Number(o.u)||0),0);
   return `<h3 class="ac-sub">Lo que ya probaste</h3><p style="margin:0">${tot} vape${tot===1?'':'s'} · ${a.length} sabor${a.length===1?'':'es'}</p>
     <ul class="cons">${a.slice(0,12).map(o=>`<li><b>${esc(o.m)} ${esc(o.s)}</b><span>${Number(o.u)||0} u.</span></li>`).join('')}</ul>`; }
-function pedChip(){ const n=Number(CAT?.vapesEntregados)||0, el=$('chip-ped'); if(!el) return; if(n<10){ el.hidden=true; return; }
-  el.textContent=`🧾 ${new Intl.NumberFormat('es-AR').format(n)} vapes entregados`; el.hidden=false; }
+function pedChip(){ const n=Number(CAT?.pedidosEntregados)||0, el=$('chip-ped'); if(!el) return; if(n<10){ el.hidden=true; return; }
+  el.textContent=`🧾 ${new Intl.NumberFormat('es-AR').format(n)} pedidos entregados`; el.hidden=false; }
 // instalar como app
 let INST=null; const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function instShow(){ const b=$('inst'); if(!b||standalone) return; b.hidden=false; }
