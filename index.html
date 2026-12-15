@@ -264,6 +264,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .sheet-card input[type=text],.sheet-card input[type=tel]{width:100%;min-width:0}
 .sheet-card input[type=text],.sheet-card input[type=tel]{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--frost);color:var(--ink)}
 .sheet-card input:focus-visible{outline:3px solid var(--led);outline-offset:1px}
+.bv{text-align:center;justify-items:center}
+.bv .g{font-size:76px;line-height:1}
+.bv .n{font-family:var(--display);font-weight:900;font-size:72px;line-height:.9;color:var(--brand)}
+.bv .acts2{display:grid;gap:8px;width:100%}
+.bv .acts2 button{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.bv .acts2 .p1{background:var(--brand);color:#fff}
+.bv .acts2 .p2{background:transparent;color:var(--muted);text-decoration:underline}
+.bv button:focus-visible{outline:3px solid var(--led);outline-offset:2px}
 .pay .tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:14px;background:var(--frost);font-weight:700}
 .pay .tot b{font-family:var(--display);font-weight:900;font-size:34px}
 .pay .mp{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 16px;border-radius:14px;background:#009ee3;color:#fff;font-weight:800;font-size:16px;text-decoration:none}
@@ -418,6 +426,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 
 <div class="sheet" id="ac-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="ac-h">
   <div class="sheet-card" id="ac-card"></div>
+</div>
+<div class="sheet" id="bv-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="bv-h">
+  <div class="sheet-card bv" id="bv-card"></div>
 </div>
 <div class="sheet" id="pay-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="pay-h">
   <div class="sheet-card pay" id="pay-card"></div>
@@ -845,6 +856,24 @@ document.addEventListener('click',async e=>{ if(e.target.id!=='inst-go') return;
   if(INST){ INST.prompt(); try{ await INST.userChoice; }catch(_){} INST=null; $('inst').hidden=true; }
   else { $('inst-t').innerHTML='En Safari tocá <b>Compartir</b> (el cuadrado con la flecha) y después <b>"Agregar a inicio"</b>.'; e.target.hidden=true; } });
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+// cartel de bienvenida: se muestra una sola vez por cuenta (en este celular) cuando ya tiene cargados los puntos de regalo
+function bvCheck(uid){
+  if(!uid || !CTA || CTA.clienteId==null || CTA.puntos==null) return;
+  const k='ik_bv_'+uid; if(ls.get(k)) return;
+  const nombre=esc(CTA.nombre||''), p=Number(CTA.puntos)||0;
+  $('bv-card').innerHTML=`<div class="g" aria-hidden="true">🎁</div>
+    <h2 id="bv-h">¡Bienvenido${nombre?', '+nombre:''}!</h2>
+    <p>Gracias por ser parte de vap.dm. Te regalamos</p>
+    <div class="n num">${pts(BIENVENIDA)} puntos</div>
+    <p>Ya están en tu cuenta: ahora tenés <b>${pts(p)} puntos</b>. Con ${pts(CANJE_BC)} te llevás un EBCREATE gratis.</p>
+    <div class="acts2"><button type="button" class="p1" id="bv-ver">Ver mis puntos</button><button type="button" class="p2" id="bv-ok">Genial</button></div>`;
+  ls.set(k,'1'); $('bv-sheet').hidden=false;
+  const cerrar=()=>{ $('bv-sheet').hidden=true; };
+  $('bv-ok').onclick=cerrar; $('bv-ver').onclick=()=>{ cerrar(); acOpen(); };
+  $('bv-sheet').onclick=e=>{ if(e.target===$('bv-sheet')) cerrar(); };
+  setTimeout(()=>$('bv-ver').focus(),60);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('bv-sheet').hidden) $('bv-sheet').hidden=true; });
 function acRender(){
   const c=$('ac-card'); const close='<button class="close" type="button" data-ac-close>Cerrar</button>';
   if(ME){
@@ -932,7 +961,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ac-sheet').h
 function acStart(){
   firebase.auth().onAuthStateChanged(u=>{
     ME=u; CTA=null; if(CTA_OFF){ CTA_OFF(); CTA_OFF=null; }
-    if(u) CTA_OFF=firebase.firestore().doc('cuentas/'+u.uid).onSnapshot(d=>{ CTA=d.exists?d.data():null; acChip(); if(!$('ac-sheet').hidden) acRender(); },()=>{});
+    if(u) CTA_OFF=firebase.firestore().doc('cuentas/'+u.uid).onSnapshot(d=>{ CTA=d.exists?d.data():null; acChip(); if(!$('ac-sheet').hidden) acRender(); try{ bvCheck(u.uid); }catch(e){} },()=>{});
     acChip(); if(!$('ac-sheet').hidden) acRender();
   });
 }
