@@ -385,7 +385,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .rl .res{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;color:var(--brand);margin:0}
 .rl .res.gris{color:var(--ink);font-size:48px}
 .ac-prize{background:#fff4d6;border:1px solid #f2b705;border-radius:14px;padding:10px 12px;font-size:14px;color:var(--tag-ink)}
-.chip.rlc{background:var(--brand);color:#fff;border-color:transparent}
+.chip.rlc{background:var(--brand);color:#fff;border-color:transparent;white-space:nowrap}
+@media (max-width:460px){.chip.rlc .t{display:none}.chip.rlc{font-size:19px;padding-left:10px;padding-right:10px}}
 @media (prefers-reduced-motion:reduce){.rl-wh svg.w{transition-duration:1.2s}}
 </style>
 </head>
@@ -990,7 +991,9 @@ async function rlCobrar(uid,k){
   if(RL){ RL_PEND=null; try{ localStorage.removeItem('ik_rl_pend'); }catch(e){} ls.set('ik_rl_hecho','1'); rlChip(); rlOpen('ya'); }
 }
 function rlChip(){ const b=$('rl-go'); if(!b) return;
-  b.hidden = !( (ME && RL===null) || (!ME && (RL_PEND || !ls.get('ik_rl_hecho'))) ); }
+  const cobrar = !ME && RL_PEND && RL_PEND.k!=='nada';
+  b.innerHTML = '🎡<span class="t"> '+(cobrar?'Cobrar premio':'Ruleta')+'</span>'; b.setAttribute('aria-label', cobrar?'Cobrar premio de la ruleta':'Girar la ruleta');
+  b.hidden = !( (ME && RL===null) || cobrar || (!ME && !RL_PEND && !ls.get('ik_rl_hecho')) ); }
 $('rl-go').onclick=()=>{ if(ME){ if(RL===null) rlOpen('girar'); else if(RL) rlOpen('ya'); } else rlOpen(RL_PEND?'pend':'intro'); };
 $('rl-sheet').addEventListener('click',e=>{ if(e.target===$('rl-sheet') && !RL_SPIN && !(RL_PEND && RL_PEND.k!=='nada' && !ME)) rlCerrar(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('rl-sheet').hidden && !RL_SPIN && !(RL_PEND && RL_PEND.k!=='nada' && !ME)) rlCerrar(); });
@@ -1005,7 +1008,7 @@ function rlAuto(est){
 function rlAuth(u){
   if(RL_OFF){ RL_OFF(); RL_OFF=null; }
   RL=undefined; let first=true;
-  if(!u){ rlChip(); if(RL_FIRST){ RL_FIRST=false; if(RL_PEND) rlAuto('pend'); else if(!ls.get('ik_rl_hecho')) rlAuto('intro'); } return; }
+  if(!u){ rlChip(); if(RL_FIRST){ RL_FIRST=false; if(!RL_PEND && !ls.get('ik_rl_hecho')) rlAuto('intro'); } return; }
   RL_FIRST=false;
   RL_OFF=firebase.firestore().doc('ruleta/'+u.uid).onSnapshot(d=>{
     RL=d.exists?d.data():null; ctaCalc(); acChip(); if(!$('ac-sheet').hidden) acRender(); rlChip();
