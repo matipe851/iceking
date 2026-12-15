@@ -259,6 +259,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .sheet-card input[type=text],.sheet-card input[type=tel]{width:100%;min-width:0}
 .sheet-card input[type=text],.sheet-card input[type=tel]{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--frost);color:var(--ink)}
 .sheet-card input:focus-visible{outline:3px solid var(--led);outline-offset:1px}
+.pay .tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:14px;background:var(--frost);font-weight:700}
+.pay .tot b{font-family:var(--display);font-weight:900;font-size:34px}
+.pay .mp{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 16px;border-radius:14px;background:#009ee3;color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+.pay .al{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);font-size:14.5px}
+.pay .al code{font:inherit;font-weight:800;color:var(--ink);word-break:break-all}
+.pay .al button,.pay .ok{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;background:var(--ink);color:#fff;cursor:pointer}
+.pay .ok{background:transparent;color:var(--muted);text-decoration:underline}
+.pay a:focus-visible,.pay button:focus-visible{outline:3px solid var(--led);outline-offset:2px}
 .sheet-card .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13.5px;color:var(--muted)}
 .sheet-card .chk input{margin-top:3px;width:18px;height:18px;flex:none}
 .sheet-card details{font-size:13px;color:var(--muted)}
@@ -390,6 +398,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 
 <div class="sheet" id="ac-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="ac-h">
   <div class="sheet-card" id="ac-card"></div>
+</div>
+<div class="sheet" id="pay-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="pay-h">
+  <div class="sheet-card pay" id="pay-card"></div>
 </div>
 <div class="sheet" id="rf-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="rf-h">
   <div class="sheet-card" id="rf-card"></div>
@@ -600,19 +611,36 @@ function track(tipo){
     if(Object.keys(f).length) firebase.firestore().doc('stats/'+dia).set(f,{merge:true}).catch(()=>{});
   }catch(e){}
 }
-$('cart-wa').addEventListener('click',()=>{ if($('cart-wa').getAttribute('aria-disabled')!=='true') track('pedido'); });
+var LAST_T=0;
+function mpLink(){ const l=String(CAT?.mpLink||'').trim(); return /^https:\/\/[^\s]+$/.test(l)?l:''; }
+function payOpen(){
+  const alias=String(CAT?.alias||'').trim(), link=mpLink(); if(!alias && !link) return;
+  $('pay-card').innerHTML=`<h2 id="pay-h">¡Pedido enviado!</h2>
+    <p>Mandá el mensaje de WhatsApp. Podés pagar ahora o cuando te confirmemos el pedido.</p>
+    <div class="tot"><span>Total</span><b>${money(LAST_T)}</b></div>
+    ${link?`<a class="mp" href="${esc(link)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>`:''}
+    ${alias?`<div class="al"><span>Alias: <code>${esc(alias)}</code></span><button type="button" id="pay-cp">Copiar</button></div>`:''}
+    <button type="button" class="ok" id="pay-ok">Listo</button>`;
+  $('pay-sheet').hidden=false;
+  const cp=$('pay-cp'); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(alias); cp.textContent='¡Copiado!'; }catch(e){ cp.textContent=alias; } };
+  $('pay-ok').onclick=payClose; setTimeout(()=>{ const f=$('pay-card').querySelector('a,button'); f&&f.focus(); },60);
+}
+function payClose(){ $('pay-sheet').hidden=true; $('cart-wa').focus(); }
+$('pay-sheet').addEventListener('click',e=>{ if(e.target===$('pay-sheet')) payClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('pay-sheet').hidden) payClose(); });
+$('cart-wa').addEventListener('click',()=>{ if($('cart-wa').getAttribute('aria-disabled')!=='true'){ track('pedido'); setTimeout(payOpen,400); } });
 function updCart(){
   const sel=items().filter(i=>cart[i.id]);
   const u=sel.reduce((a,i)=>a+cart[i.id],0); const tc=totalCon(sel); const t=tc.total;
   const falta=tc.ofertas.find(o=>o.falta);
   const ahorro = falta ? Math.max(0, falta.pr.unit*falta.pr.n - falta.pr.precio) : 0;
   $('cart-n').innerHTML = u ? `${u} vape${u===1?'':'s'}${tc.combos?` · <span class="save">oferta aplicada −${money(tc.normal-t)}</span>`:''}${falta?`<span class="hint">Sumá ${falta.falta} ${MOD[falta.m].nombre} más y pagás ${falta.pr.n} × ${money(falta.pr.precio)}${ahorro?` (ahorrás ${money(ahorro)})`:''}</span>`:''}` : 'Elegí tus sabores';
-  $('cart-t').textContent = money(t);
+  $('cart-t').textContent = money(t); LAST_T=t;
   $('cart').classList.toggle('vacio', !u);
   try{ ptsCart(t,u); }catch(e){}
   const tel=String(CAT?.telefono||'').replace(/\D/g,''); const a=$('cart-wa');
   if(u && tel){
-    const txt=`Hola! 👑 Quiero hacer este pedido:\n\n${sel.map(i=>`• ${cart[i.id]} × ${MOD[modDe(i)].nombre} ${nombre(i.sabor)} ${i.emoji||''}${i.ice?'❄️':''}`).join('\n')}${tc.ofertas.filter(o=>o.combos).map(o=>`\nOferta ${MOD[o.m].nombre} ${o.pr.n} × ${money(o.pr.precio)} (${o.combos} ${o.combos>1?'veces':'vez'})`).join('').replace(/^/,tc.combos?'\n':'')}\n\nTotal: ${money(t)}${String(CAT?.alias||'').trim()?`\nPago por Mercado Pago al alias: ${String(CAT.alias).trim()}`:''}`;
+    const txt=`Hola! 👑 Quiero hacer este pedido:\n\n${sel.map(i=>`• ${cart[i.id]} × ${MOD[modDe(i)].nombre} ${nombre(i.sabor)} ${i.emoji||''}${i.ice?'❄️':''}`).join('\n')}${tc.ofertas.filter(o=>o.combos).map(o=>`\nOferta ${MOD[o.m].nombre} ${o.pr.n} × ${money(o.pr.precio)} (${o.combos} ${o.combos>1?'veces':'vez'})`).join('').replace(/^/,tc.combos?'\n':'')}\n\nTotal: ${money(t)}${String(CAT?.alias||'').trim()?`\nPago por Mercado Pago al alias: ${String(CAT.alias).trim()}`:''}${mpLink()?`\nO pagá acá: ${mpLink()}`:''}`;
     a.href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(txt)}`; a.setAttribute('aria-disabled','false');
   } else { a.href='#'; a.setAttribute('aria-disabled','true'); }
 }
