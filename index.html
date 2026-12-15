@@ -528,7 +528,7 @@ const MOD={ik:{marca:'Elf Bar',nombre:'Ice King'}, bc:{marca:'EBCREATE',nombre:'
 const modDe = i => esBC(i.sabor) ? 'bc' : 'ik';
 const cartDe = m => items().filter(i=>modDe(i)===m).reduce((a,i)=>a+(cart[i.id]||0),0);
 function header(){
-  const n=items().length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
+  const n=(CAT?.items||[]).length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
   const ps=[...new Set(items().map(i=>i.precio).filter(Boolean))];
   $('chip-p').hidden=!ps.length; if(ps.length) $('chip-p').innerHTML = ps.length===1 ? `<span class="num">${money(ps[0])}</span><small>c/u</small>` : `<small style="margin:0 6px 0 0">desde</small><span class="num">${money(Math.min(...ps))}</span>`;
   { // el más pedido de la semana (con stock); si no hubo ventas, el que más stock tiene
