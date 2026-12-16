@@ -926,7 +926,7 @@ function rlSvg(){ const n=RL_SLICES.length, r=150, P=a=>[(r*Math.cos(a)).toFixed
   return `<svg class="w" id="rl-w" viewBox="-168 -168 336 336" style="transform:rotate(${RL_ROT}deg)" aria-hidden="true"><circle r="164" fill="#1c1c1f"/>${luces}${g}
     <circle r="30" fill="#fff" stroke="#1c1c1f" stroke-width="4"/><text y="6" text-anchor="middle" font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="900" font-size="17" fill="#d7141a">vap.dm</text></svg>`; }
 const RL_PIN='<svg class="pin" viewBox="0 0 34 42" aria-hidden="true"><path d="M17 41 L3 12 A14 14 0 1 1 31 12 Z" fill="#d7141a" stroke="#fff" stroke-width="3"/><circle cx="17" cy="13" r="5" fill="#fff"/></svg>';
-const RL_FINE='<p class="fine"><b>1 giro por cuenta, para siempre.</b> Si ya giraste no podés volver a girar: el giro queda asociado a tu cuenta.</p><p class="fine">Chances: 250 puntos 60% · 400 puntos 25% · Seguí participando 15% · Vape gratis 1 en 1.000.000.</p>';
+const RL_FINE='<p class="fine"><b>1 giro por cuenta, para siempre.</b> Si ya giraste no podés volver a girar: el giro queda asociado a tu cuenta.</p><p class="fine">Los puntos se suman a tu cuenta y el vape gratis se coordina por WhatsApp.</p>';
 function rlOtroAbierto(){ return [...document.querySelectorAll('.sheet')].some(x=>x.id!=='rl-sheet' && !x.hidden); }
 function rlCerrar(){ $('rl-sheet').hidden=true; }
 function rlOpen(est){
