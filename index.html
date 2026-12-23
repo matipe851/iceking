@@ -156,6 +156,31 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .panel-h p b{color:var(--ink)}
 .panel .msg{background:transparent}
 .agot{margin:12px 4px 2px;font-size:13.5px;color:var(--muted)}
+/* Flavor Beast: negro como el equipo, 50K en amarillo y las rayas del vape con los colores de los sabores */
+.tab.fb,.tab.fb[aria-selected="false"]:hover{background:#000;color:#d6d6da;border-color:#000;padding-top:14px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tab.fb b{color:#fff}
+.tab.fb .k50{display:block;font-family:var(--display);font-weight:900;font-size:clamp(32px,9.5vw,50px);line-height:.85;color:var(--tag);white-space:nowrap;margin-bottom:4px}
+.tab.fb .k50 i{font-style:normal;font-size:.46em;font-weight:800;margin-left:.16em}
+.tab.fb[aria-selected="true"]{border-top:4px solid var(--tag);padding-top:12px}
+.tab.fb .save{color:#5fe39a}
+.panel.fb{background:#000;border-color:#000;border-radius:22px}
+.panel.fb .panel-h p{color:#d6d6da}.panel.fb .panel-h p b{color:var(--tag)}
+.panel.fb .card{background:#fff}.panel.fb .card.out{background:#e9e9ec}.panel.fb .seg button{background:#fff;color:#000}
+.panel.fb .seg button[aria-pressed="true"]{background:var(--tag);color:#000;border-color:var(--tag)}
+.fbp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:14px;background:#000;color:#fff;border-radius:22px;overflow:hidden}
+.fbp-t{padding:26px 8px 26px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:center;justify-items:start}
+.fbp h2{margin:0;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.84;font-size:clamp(30px,8.4vw,44px)}
+.fbp h2 span{display:block;font-size:clamp(42px,15vw,104px);color:var(--tag);white-space:nowrap}
+.fbp p{margin:0;font-size:16px;line-height:1.4;font-weight:500;color:#e6e6e9;max-width:34ch}
+.fbp-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:4px}
+.fbp-b strong{font-family:var(--display);font-weight:900;font-size:clamp(30px,8vw,40px);line-height:1}
+.fbp-b button{border:0;border-radius:12px;background:#fff;color:#000;font-weight:700;padding:13px 20px}
+.fbp-b button:focus-visible{outline-color:var(--tag)}
+.fbp-v{display:flex;min-height:210px;padding-left:34px;overflow:hidden}
+.fbp-v span{flex:1;display:grid;place-items:center;background:var(--c);transform:skewX(-14deg);margin-right:-1px}
+.fbp-v span:last-child{margin-right:-60px;padding-right:60px}
+.fbp-v img{height:clamp(120px,17vw,168px);width:auto;transform:skewX(14deg);filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+@media (max-width:720px){.fbp{grid-template-columns:minmax(0,1fr)}.fbp-t{padding:22px 20px 16px}.fbp-v{min-height:0;height:158px;padding-left:0}.fbp-v span:first-child{margin-left:-40px;padding-left:40px}}
 /* estantes por modelo */
 .shelf{margin-top:18px}
 .shelf:first-child{margin-top:4px}
@@ -435,6 +460,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 </header>
 
 
+<section class="wrap" id="fbp" aria-label="Flavor Beast 50K" hidden></section>
+
 <section class="wrap" id="join" hidden>
   <div class="join">
     <div class="join-txt"><h2>Sumá puntos y canjealos por vapes</h2><p>1 punto cada $100 que pagás. Los puntos no vencen.</p></div>
@@ -575,11 +602,23 @@ function header(){
         <div class="tags">${top.emoji?`<span class="tag emo" aria-hidden="true">${esc(top.emoji)}</span>`:''}${top.ice?'<span class="tag ice">❄ Ice</span>':''}${top.pocas?`<span class="tag low">Quedan ${top.max}</span>`:''}</div>
         <div class="meta"><span>${MOD[modDe(top)].full}</span><b class="num">${top.precio?money(top.precio):''}</b></div>
         ${q?`<span class="save">✓ ${q} en tu pedido</span>`:`<button class="add" data-p="${esc(top.id)}">Agregar al pedido</button>`}`; } }
+  fbPromo();
   try{ heroPts(); }catch(e){}
   { const tel=String(CAT?.telefono||'').replace(/\D/g,''); $('h-wa').hidden=!tel; if(tel) $('h-wa').href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent('Hola! Quiero consultar por los vapes 👋')}`; }
   $('promos').innerHTML = MODS.filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
     if(pr) return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="big"><span class="n">${pr.n}</span><span class="x">×</span><span class="p num">${money(pr.precio)}</span></div><div class="sub">${esc(pr.resto||`${pr.n} sabores a elección`)}</div></div>`;
     return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="txt">${esc(t)}</div></div>`; }).join('');
+}
+// banner de Flavor Beast (se ve solo si hay stock). Si en la planilla se carga una oferta, la muestra
+function fbPromo(){
+  const g=items().filter(i=>modDe(i)==='fb'), el=$('fbp'); el.hidden=!g.length; if(!g.length) return;
+  const ps=g.map(i=>i.precio).filter(Boolean), pr=promo('fb'), vistos=new Set();
+  const fotos=['azul','banana','cereza','uva'].map(k=>g.find(i=>fbDe(i.sabor)===k)).concat(g).filter(i=>i&&!vistos.has(i.id)&&vistos.add(i.id)).slice(0,4);
+  el.innerHTML=`<div class="fbp"><div class="fbp-t"><h2><span>50.000 puffs</span>Llegó Flavor Beast</h2>
+    <p>Dura 10.000 puffs más que los de 40.000. ${g.length===1?'Queda 1 sabor':`Hay ${g.length} sabores`} en stock.</p>
+    <div class="fbp-b">${pr?`<strong class="num">${pr.n} × ${money(pr.precio)}</strong>`:ps.length?`<strong class="num">${money(Math.min(...ps))}</strong>`:''}<button type="button" id="fbp-go">Ver sabores</button></div></div>
+    <div class="fbp-v" aria-hidden="true">${fotos.map(i=>`<span style="--c:${colorCard(i)}"><img src="${imgDe(i)}" alt=""></span>`).join('')}</div></div>`;
+  $('fbp-go').onclick=()=>{ modelo='fb'; modeloElegido=true; ls.set('ik_mod','fb'); render(); $('tabs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); };
 }
 // "2 x $55.000", "2 por 55000 · Entrega en CABA", "3x$80.000"
 const promoTxt = m => String(m==='fb' ? (CAT?.promoFB||'') : m==='bc' ? (CAT?.promoBC ?? '2 x $49.500') : (CAT?.promo||'')).trim();
@@ -612,8 +651,8 @@ function render(){
   // al entrar se abre un modelo con stock; si el cliente toca otro (aunque esté agotado), se respeta para que vea los sabores
   if(!mods.includes(modelo) || (!modeloElegido && !items().some(i=>modDe(i)===modelo))) modelo = mods.find(m=>items().some(i=>modDe(i)===m)) || mods[0] || 'ik';
   $('tabs').innerHTML = mods.map(m=>{ const g=items().filter(i=>modDe(i)===m); const ps=g.map(i=>i.precio).filter(Boolean); const en=cartDe(m);
-    return `<button class="tab" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}"><small>${MOD[m].marca}</small><b>${MOD[m].nombre}</b>${g.length?`${g.length} sabor${g.length===1?'':'es'}`:`${todos().filter(i=>modDe(i)===m).length} sabores · sin stock`}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
-  $('panel').setAttribute('aria-labelledby','tab-'+modelo);
+    return `<button class="tab ${m}" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}">${m==='fb'?'<span class="k50">50K<i>puffs</i></span>':`<small>${MOD[m].marca}</small>`}<b>${MOD[m].nombre}</b>${g.length?`${g.length} sabor${g.length===1?'':'es'}`:`${todos().filter(i=>modDe(i)===m).length} sabores · sin stock`}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
+  $('panel').setAttribute('aria-labelledby','tab-'+modelo); $('panel').classList.toggle('fb',modelo==='fb');
   { const ps=[...new Set(items().filter(i=>modDe(i)===modelo).map(i=>i.precio).filter(Boolean))]; const pr=promo(modelo);
     $('tab-info').innerHTML = `${MOD[modelo].full} ${MOD[modelo].k}${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.tab; modeloElegido=true; ls.set('ik_mod',modelo); render(); });
