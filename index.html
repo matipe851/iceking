@@ -1181,7 +1181,7 @@ try{
   rfVisit();
   firebase.firestore().doc('catalogo/sorteo').onSnapshot(d=>{ RF=d.exists?d.data():null; rfBanner(); rfAuto(); },()=>{});
   firebase.firestore().doc('catalogo/descripciones').onSnapshot(d=>{ const x=d.exists?d.data():{}; DESC=(x.items&&typeof x.items==='object'&&!Array.isArray(x.items))?x.items:(x.descripciones||x); render(); },()=>{});
-firebase.firestore().doc('catalogo/actual').onSnapshot(d=>{ CAT = d.exists ? d.data() : {items:[]}; render(); try{ pedChip(); }catch(e){} if(!$('ac-sheet').hidden && ME) acRender(); },
+firebase.firestore().doc('catalogo/actual').onSnapshot(d=>{ CAT = d.exists ? d.data() : {items:[]}; CAT.items=[...(CAT.items||[]),...(CAT.itemsFB||[])]; render(); try{ pedChip(); }catch(e){} if(!$('ac-sheet').hidden && ME) acRender(); },
     err=>{ console.error(err); $('list').innerHTML='<p class="msg">No se pudo cargar el catálogo. Probá de nuevo en un rato.</p>'; });
 }catch(e){ $('list').innerHTML='<p class="msg">No se pudo cargar el catálogo.</p>'; }
 })();
