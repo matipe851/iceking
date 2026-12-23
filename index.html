@@ -640,8 +640,17 @@ function save(){ ls.set('ik_cart', JSON.stringify(cart)); }
 const esBC = s => /\(\s*bc ?pro\s*\)/i.test(String(s||''));
 const esFB = s => /\(\s*flavou?r ?beast\s*\)/i.test(String(s||''));
 const nombre = s => String(s||'').replace(/\s*\(\s*(bc ?pro|flavou?r ?beast)\s*\)\s*/i,' ').trim();
-// Flavor Beast: hasta tener fotos propias se usa el vape ilustrado con el color del sabor
-const imgDe = i => esFB(i.sabor) ? `data:image/svg+xml,${encodeURIComponent(vape(colorCard(i),52).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" height="156" '))}` : `vape-${modeloDe(i.sabor)}.png?v=2`;
+// Flavor Beast: equipo negro; el logo y las rayas llevan el color del sabor
+const fbDe = s => { const t=String(s||'').toLowerCase();
+  if(/banana/.test(t)) return 'banana';
+  if(/blue ?razz|blueberry/.test(t)) return 'azul';
+  if(/cherry/.test(t)) return 'cereza';
+  if(/b-?pop/.test(t)) return 'bpop';
+  if(/triple ?berry/.test(t)) return 'berry';
+  if(/water ?melon/.test(t)) return 'sandia';
+  if(/straw/.test(t)) return 'frutilla';
+  return 'uva'; };
+const imgDe = i => esFB(i.sabor) ? `vape-fb-${fbDe(i.sabor)}.png?v=1` : `vape-${modeloDe(i.sabor)}.png?v=2`;
 const BC_COLOR={pink:'#ff5fb4',lilac:'#d36bf0',red:'#f0474f',coral:'#ff7a5c',blue:'#3fd3e6',sky:'#5aaef0',violet:'#8f6bf5',clear:'#b9c6d0'};
 function bcDe(sabor){ const t=String(sabor||'').toLowerCase();
   if(/blue ?razz/.test(t)) return 'blue';
