@@ -437,7 +437,7 @@ a.add{display:inline-block;text-decoration:none;text-align:center}
 .cart small.cart-pts{color:var(--tag);font-weight:700}
 .cj{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .cj h3{margin:0;font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-transform:uppercase}
-.cj-mods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cj-mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .cj-mod{display:grid;gap:2px;text-align:left;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff}
 .cj-mod b{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;text-transform:uppercase}
 .cj-mod small{font-size:12.5px;color:var(--muted)}
@@ -941,18 +941,23 @@ function rfVisit(){
 }
 
 // ---------- Cuenta y puntos (opcional: el catálogo se ve igual sin cuenta) ----------
-const CANJE_BC=3500, CANJE_IK=4100, BIENVENIDA=200;
+const CANJE_BC=3500, CANJE_FB=4000, CANJE_IK=4100, BIENVENIDA=200;
 const pts = n => new Intl.NumberFormat('es-AR').format(n||0);
 let ME=null, CTA=null, CTA_RAW=null, CTA_OFF=null, acModo='alta', cjMod=null, cjSab=null;
 // Canje: se elige el modelo (si alcanzan los puntos y hay stock) y el sabor (solo los que hay). Se pide por WhatsApp;
 // los puntos se descuentan cuando el vendedor carga la entrega en la planilla como "Canje con puntos".
-const CJ = {bc:{costo:CANJE_BC}, ik:{costo:CANJE_IK}};
+// qué puede canjear con p puntos y cuánto le falta para el próximo
+const CANJES=[['EBCREATE',CANJE_BC],['Flavor Beast',CANJE_FB],['Ice King',CANJE_IK]];
+const canjeTxt = p => { const si=CANJES.filter(c=>p>=c[1]).map(c=>c[0]), no=CANJES.find(c=>p<c[1]);
+  const lista=si.length>1?si.slice(0,-1).join(', ')+' o '+si[si.length-1]:si[0];
+  return si.length ? `Ya podés canjear ${lista}.${no?` Te faltan ${pts(no[1]-p)} puntos para un ${no[0]}.`:''}` : `Te faltan ${pts(no[1]-p)} puntos para un ${no[0]} gratis.`; };
+const CJ = {bc:{costo:CANJE_BC}, fb:{costo:CANJE_FB}, ik:{costo:CANJE_IK}};
 const cjDisp = m => items().filter(i=>modDe(i)===m && (i.max==null || i.max>0));
 function cjHtml(p){
-  const mods=['ik','bc'].map(m=>{ const d=cjDisp(m).length, c=CJ[m].costo, ok=p>=c&&d>0;
+  const mods=['bc','fb','ik'].map(m=>{ const d=cjDisp(m).length, c=CJ[m].costo, ok=p>=c&&d>0;
     if(cjMod===m && !ok){ cjMod=null; cjSab=null; }
     const nota = d===0 ? 'Sin stock ahora' : p<c ? `Te faltan ${pts(c-p)}` : `${d} sabor${d===1?'':'es'} disponible${d===1?'':'s'}`;
-    return `<button type="button" class="cj-mod" data-cj-mod="${m}" aria-pressed="${cjMod===m}" ${ok?'':'disabled'}><small>${MOD[m].marca}</small><b>${MOD[m].nombre}</b><span class="num">${pts(c)} puntos</span><small>${nota}</small></button>`; }).join('');
+    return `<button type="button" class="cj-mod" data-cj-mod="${m}" aria-pressed="${cjMod===m}" ${ok?'':'disabled'}><small>${m==='fb'?'50K':MOD[m].marca}</small><b>${MOD[m].nombre}</b><span class="num">${pts(c)} puntos</span><small>${nota}</small></button>`; }).join('');
   let sab='';
   if(cjMod){ const ls_=cjDisp(cjMod); if(cjSab && !ls_.some(i=>i.id===cjSab)) cjSab=null;
     sab=`<p style="margin:0"><b>Elegí el sabor</b></p><div class="cj-sab" role="group" aria-label="Sabor">${ls_.map(i=>`<button type="button" data-cj-sab="${esc(i.id)}" aria-pressed="${cjSab===i.id}">${esc(nombre(i.sabor))} ${esc(i.emoji||'')}${i.ice?'❄️':''}${i.pocas?' <small>últimas</small>':''}</button>`).join('')}</div>`;
@@ -984,12 +989,12 @@ function ptsCart(t,u){ const el=$('cart-pts'); if(!el) return;
   el.textContent = u ? `Tenés ${pts(p)} pts · este pedido suma +${pts(gana)}` : `Tenés ${pts(p)} puntos`; el.hidden=false; }
 function heroPts(){ const el=$('h-pts'); if(!el) return;
   const linked = ME && CTA && CTA.clienteId!=null; const p = linked ? (Number(CTA.puntos)||0) : 0;
-  const meta = p>=CANJE_BC ? CANJE_IK : CANJE_BC; const pc=Math.min(100, p/meta*100);
+  const prox = CANJES.find(c=>p<c[1]) || CANJES[CANJES.length-1], meta = prox[1]; const pc=Math.min(100, p/meta*100);
   if(linked){
     el.innerHTML=`<span class="k">Tus puntos</span><h2><span class="num">${pts(p)}</span> puntos</h2>
       <div class="h-bar" role="img" aria-label="${pts(p)} de ${pts(meta)} puntos"><i style="width:${pc.toFixed(1)}%"></i></div>
-      <div class="h-bar-l"><span>0</span><span>${meta===CANJE_BC?'EBCREATE':'Ice King'} ${pts(meta)}</span></div>
-      <p>${p>=CANJE_IK?'Ya podés canjear un Ice King o un EBCREATE.':p>=CANJE_BC?`Ya podés canjear un EBCREATE. Te faltan ${pts(CANJE_IK-p)} para un Ice King.`:`Te faltan ${pts(CANJE_BC-p)} puntos para tu próximo vape gratis.`}</p>
+      <div class="h-bar-l"><span>0</span><span>${prox[0]} ${pts(meta)}</span></div>
+      <p>${canjeTxt(p)}</p>
       <div class="acts"><button type="button" class="go" data-hp="ver">Ver mis puntos</button></div>`;
   } else {
     el.innerHTML=`<span class="k">Tu próximo vape gratis</span><h2>Sumá puntos con cada compra</h2>
@@ -1167,13 +1172,11 @@ function acRender(){
     if(!CTA || CTA.clienteId==null){
       c.innerHTML=`<h2 id="ac-h">Hola${nombre?', '+esc(nombre):''}</h2>
         <p>Tu cuenta ya está creada. Estamos buscando tus compras con tu número de celular: en un rato vas a ver acá tus puntos (con ${pts(BIENVENIDA)} de regalo) y todo lo que ya probaste.</p>
-        <p class="ac-note">Sumás 1 punto cada $100 que pagás. Con ${pts(CANJE_BC)} puntos te llevás un EBCREATE gratis y con ${pts(CANJE_IK)}, un Ice King.</p>
+        <p class="ac-note">Sumás 1 punto cada $100 que pagás. Canjeás un EBCREATE con ${pts(CANJE_BC)} puntos, un Flavor Beast con ${pts(CANJE_FB)} o un Ice King con ${pts(CANJE_IK)}.</p>
         <button class="ac-link" type="button" data-ac-out>Cerrar sesión</button>${close}`;
     } else {
       const p=Number(CTA.puntos)||0; const max=Math.max(CANJE_IK, p); const pc=x=>Math.min(100,x/max*100).toFixed(1);
-      const falta = p>=CANJE_IK ? 'Ya podés canjear un Ice King o un EBCREATE. Avisanos cuando hagas tu pedido.'
-        : p>=CANJE_BC ? `Ya podés canjear un EBCREATE. Te faltan ${pts(CANJE_IK-p)} puntos para un Ice King.`
-        : `Te faltan ${pts(CANJE_BC-p)} puntos para un EBCREATE gratis.`;
+      const falta = canjeTxt(p);
       c.innerHTML=`<h2 id="ac-h">Hola, ${esc(nombre)}</h2>
         <div class="pts-big num">${pts(p)}<small>puntos</small></div>
         <div class="meter" role="img" aria-label="${pts(p)} de ${pts(CANJE_IK)} puntos"><i style="width:${pc(p)}%"></i><span style="left:${pc(CANJE_BC)}%"><em>EBCREATE ${pts(CANJE_BC)}</em></span><span style="left:${pc(CANJE_IK)}%"><em>Ice King ${pts(CANJE_IK)}</em></span></div>
@@ -1187,7 +1190,7 @@ function acRender(){
     }
   } else if(acModo==='alta'){
     c.innerHTML=`<h2 id="ac-h">Sumá puntos</h2>
-      <p><b>Arrancás con ${pts(BIENVENIDA)} puntos de regalo.</b> Después, cada compra te suma: 1 punto cada $100. Con ${pts(CANJE_BC)} puntos te llevás un EBCREATE gratis y con ${pts(CANJE_IK)}, un Ice King.</p>
+      <p><b>Arrancás con ${pts(BIENVENIDA)} puntos de regalo.</b> Después, cada compra te suma: 1 punto cada $100. Canjeás un EBCREATE con ${pts(CANJE_BC)} puntos, un Flavor Beast con ${pts(CANJE_FB)} o un Ice King con ${pts(CANJE_IK)}.</p>
       <div class="ac-switch"><button type="button" aria-pressed="true">Crear cuenta</button><button type="button" aria-pressed="false" data-ac-modo="login">Ya tengo cuenta</button></div>
       <form id="ac-f" novalidate style="display:grid;gap:12px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
