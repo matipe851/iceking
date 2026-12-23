@@ -412,7 +412,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
     <div class="h-main">
       <div class="h-txt">
         <h1 class="h-title">Vapes 40K y 50K puffs</h1>
-        <p class="models">Elf Bar Ice King, EBCREATE BC Pro y Flavor Beast</p>
+        <p class="models">Elf Bar Ice King, Flavor Beast y EBCREATE BC Pro</p>
         <div class="chips">
           <span class="chip"><span class="dot"></span>En stock ahora</span>
           <span class="chip" id="chip-ped" hidden></span>
@@ -560,7 +560,7 @@ const DESC_BC={
 const kDesc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function descDe(i){ const d=i.desc||i.descripcion||i.description; if(d) return String(d);
   const k=kDesc(i.sabor); for(const m of [CAT?.descripciones,CAT?.desc,DESC,DESC_BC]){ if(m&&typeof m==='object') for(const [n,v] of Object.entries(m)) if(kDesc(n)===k&&typeof v==='string') return v; } return ''; }
-const MODS=['ik','bc','fb'];
+const MODS=['ik','fb','bc'];
 const MOD={ik:{marca:'Elf Bar',nombre:'Ice King',full:'Elf Bar Ice King',k:'40K'}, bc:{marca:'EBCREATE',nombre:'BC Pro',full:'EBCREATE BC Pro',k:'40K'}, fb:{marca:'50.000 puffs',nombre:'Flavor Beast',full:'Flavor Beast',k:'50K'}};
 const modDe = i => esFB(i.sabor) ? 'fb' : esBC(i.sabor) ? 'bc' : 'ik';
 const cartDe = m => items().filter(i=>modDe(i)===m).reduce((a,i)=>a+(cart[i.id]||0),0);
