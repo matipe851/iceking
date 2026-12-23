@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="vap.dm">
-<title>vap.dm · Vapes 40K</title>
+<title>vap.dm · Vapes 40K y 50K</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E❄️%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,6 +147,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
   background:rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.3;position:relative}
 .tab small{display:block;font-size:12px;font-weight:700;color:var(--brand)}
 .tab b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(22px,6.5vw,30px);line-height:1;text-transform:uppercase;color:var(--ink);margin:1px 0 3px}
+@media (max-width:480px){.tabs{gap:5px;padding-left:0}.tab{padding:9px 9px 10px;font-size:12px}.tab small{font-size:11px}.tab b{font-size:clamp(17px,5vw,22px)}}
 .tab[aria-selected="true"]{background:#f3f8fa;color:var(--ink);border-top:4px solid var(--brand);padding-top:8px;margin-bottom:-1px;z-index:1}
 .tab[aria-selected="false"]:hover{background:rgba(255,255,255,.75)}
 .panel{position:relative;background:#f3f8fa;border:1px solid rgba(255,255,255,.95);border-radius:4px 22px 22px 22px;padding:12px;box-shadow:0 30px 60px -34px rgba(28,28,31,.45)}
@@ -410,8 +411,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
     <div class="h-top"><div class="logo logo-sm" aria-label="vap.dm"><span aria-hidden="true">vap</span><svg viewBox="0 0 58 270" aria-hidden="true"><path d="M30 70 C 18 56, 42 46, 30 30 C 22 20, 34 10, 30 2" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/><path d="M19 92 L39 92 L35 76 L23 76 Z" fill="#1a1a1a"/><rect x="4" y="92" width="50" height="170" rx="16" fill="currentColor"/><rect x="16" y="200" width="26" height="34" rx="7" fill="#fff"/><rect x="21" y="207" width="16" height="5" rx="2.5" fill="currentColor"/><rect x="21" y="217" width="10" height="5" rx="2.5" fill="currentColor"/><rect x="11" y="104" width="7" height="80" rx="3.5" fill="#fff" opacity=".35"/></svg><span aria-hidden="true">dm</span></div><div class="h-btns"><a class="chip ig" href="https://www.instagram.com/vap.dm/" target="_blank" rel="noopener" aria-label="Seguinos en Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg><span>@vap.dm</span></a><button type="button" class="chip rlc" id="rl-go" hidden>🎡 Ruleta</button><button type="button" class="chip acct" id="ac-go">Mis puntos</button></div></div>
     <div class="h-main">
       <div class="h-txt">
-        <h1 class="h-title">Vapes 40.000 puffs</h1>
-        <p class="models">Elf Bar Ice King y EBCREATE BC Pro</p>
+        <h1 class="h-title">Vapes 40K y 50K puffs</h1>
+        <p class="models">Elf Bar Ice King, EBCREATE BC Pro y Flavor Beast</p>
         <div class="chips">
           <span class="chip"><span class="dot"></span>En stock ahora</span>
           <span class="chip" id="chip-ped" hidden></span>
@@ -546,13 +547,22 @@ const DESC_BC={
   'Strawberry Raspberry Frost (BC Pro)':'Frutilla y frambuesa con un final helado.',
   'Tripleberry (BC Pro)':'Tres berries en uno: dulce y frutal.',
   'Watermelon Ice (BC Pro)':'Sandía jugosa con un final bien frío.',
-  'Watermelon Peach Frost (BC Pro)':'Sandía y durazno con un toque helado.'
+  'Watermelon Peach Frost (BC Pro)':'Sandía y durazno con un toque helado.',
+  'Bomb Blue Razz (Flavor Beast)':'Frambuesa azul, dulce y ácida.',
+  'Cherry Blast (Flavor Beast)':'Cereza intensa y dulce.',
+  'Grape Passion Fruit (Flavor Beast)':'Uva y maracuyá: dulce y tropical.',
+  'Strawberry Ice (Flavor Beast)':'Frutilla con un final helado.',
+  'Strawberry B-Pop (Flavor Beast)':'Frutilla dulce, tipo golosina.',
+  'Triple Berry (Flavor Beast)':'Tres berries en uno: dulce y frutal.',
+  'Bussin Banana (Flavor Beast)':'Banana dulce y bien frutal.',
+  'Watermelon Ice (Flavor Beast)':'Sandía jugosa con un final helado.'
 };
 const kDesc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function descDe(i){ const d=i.desc||i.descripcion||i.description; if(d) return String(d);
   const k=kDesc(i.sabor); for(const m of [CAT?.descripciones,CAT?.desc,DESC,DESC_BC]){ if(m&&typeof m==='object') for(const [n,v] of Object.entries(m)) if(kDesc(n)===k&&typeof v==='string') return v; } return ''; }
-const MOD={ik:{marca:'Elf Bar',nombre:'Ice King'}, bc:{marca:'EBCREATE',nombre:'BC Pro'}};
-const modDe = i => esBC(i.sabor) ? 'bc' : 'ik';
+const MODS=['ik','bc','fb'];
+const MOD={ik:{marca:'Elf Bar',nombre:'Ice King',full:'Elf Bar Ice King',k:'40K'}, bc:{marca:'EBCREATE',nombre:'BC Pro',full:'EBCREATE BC Pro',k:'40K'}, fb:{marca:'50.000 puffs',nombre:'Flavor Beast',full:'Flavor Beast',k:'50K'}};
+const modDe = i => esFB(i.sabor) ? 'fb' : esBC(i.sabor) ? 'bc' : 'ik';
 const cartDe = m => items().filter(i=>modDe(i)===m).reduce((a,i)=>a+(cart[i.id]||0),0);
 function header(){
   const n=(CAT?.items||[]).length; $('chip-n').innerHTML=`<b>${n}</b>&nbsp;sabor${n===1?'':'es'}`;
@@ -563,16 +573,16 @@ function header(){
     if(top){ const q=cart[top.id]||0; el.style.setProperty('--c', colorCard(top));
       el.innerHTML=`<span class="k">${(top.v7||0)>0?'El más pedido de la semana':'Recomendado de hoy'}</span><h2>${esc(nombre(top.sabor))}</h2>
         <div class="tags">${top.emoji?`<span class="tag emo" aria-hidden="true">${esc(top.emoji)}</span>`:''}${top.ice?'<span class="tag ice">❄ Ice</span>':''}${top.pocas?`<span class="tag low">Quedan ${top.max}</span>`:''}</div>
-        <div class="meta"><span>${MOD[modDe(top)].marca} ${MOD[modDe(top)].nombre}</span><b class="num">${top.precio?money(top.precio):''}</b></div>
+        <div class="meta"><span>${MOD[modDe(top)].full}</span><b class="num">${top.precio?money(top.precio):''}</b></div>
         ${q?`<span class="save">✓ ${q} en tu pedido</span>`:`<button class="add" data-p="${esc(top.id)}">Agregar al pedido</button>`}`; } }
   try{ heroPts(); }catch(e){}
   { const tel=String(CAT?.telefono||'').replace(/\D/g,''); $('h-wa').hidden=!tel; if(tel) $('h-wa').href=`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent('Hola! Quiero consultar por los vapes 👋')}`; }
-  $('promos').innerHTML = ['ik','bc'].filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
+  $('promos').innerHTML = MODS.filter(m=>items().some(i=>modDe(i)===m)).map(m=>{ const pr=promo(m), t=promoTxt(m); if(!t) return '';
     if(pr) return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="big"><span class="n">${pr.n}</span><span class="x">×</span><span class="p num">${money(pr.precio)}</span></div><div class="sub">${esc(pr.resto||`${pr.n} sabores a elección`)}</div></div>`;
     return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="txt">${esc(t)}</div></div>`; }).join('');
 }
 // "2 x $55.000", "2 por 55000 · Entrega en CABA", "3x$80.000"
-const promoTxt = m => String(m==='bc' ? (CAT?.promoBC ?? '2 x $49.500') : (CAT?.promo||'')).trim();
+const promoTxt = m => String(m==='fb' ? (CAT?.promoFB||'') : m==='bc' ? (CAT?.promoBC ?? '2 x $49.500') : (CAT?.promo||'')).trim();
 function promo(mod){
   const t=promoTxt(mod); const m=t.match(/(\d+)\s*(?:x|×|por)\s*\$?\s*([\d.,]+)/i); if(!m) return null;
   const n=parseInt(m[1],10), precio=parseInt(m[2].replace(/[.,](?=\d{3}\b)/g,'').replace(/[^\d]/g,''),10);
@@ -584,7 +594,7 @@ function promo(mod){
 // total con la oferta aplicada a los vapes de precio normal
 function totalCon(sel){
   let total=0, normal=0; const ofertas=[];
-  for(const m of ['ik','bc']){ const g=sel.filter(i=>modDe(i)===m); if(!g.length) continue;
+  for(const m of MODS){ const g=sel.filter(i=>modDe(i)===m); if(!g.length) continue;
     const pr=promo(m); const lista=[]; g.forEach(i=>{ for(let k=0;k<cart[i.id];k++) lista.push(i.precio||0); });
     const nrm=lista.reduce((a,b)=>a+b,0); normal+=nrm;
     if(!pr){ total+=nrm; continue; }
@@ -598,19 +608,19 @@ function render(){
   if(CAT.activo===false){ $('list').innerHTML='<p class="msg">El catálogo no está disponible en este momento. Escribinos por WhatsApp.</p>'; updCart(); return; }
   rfBanner(); header(); fridge(items().map(colorCard));
   const ids=new Set(items().map(i=>i.id)); for(const k of Object.keys(cart)) if(!ids.has(k)) delete cart[k];
-  const mods=['ik','bc'].filter(m=>todos().some(i=>modDe(i)===m));
+  const mods=MODS.filter(m=>todos().some(i=>modDe(i)===m));
   // al entrar se abre un modelo con stock; si el cliente toca otro (aunque esté agotado), se respeta para que vea los sabores
   if(!mods.includes(modelo) || (!modeloElegido && !items().some(i=>modDe(i)===modelo))) modelo = mods.find(m=>items().some(i=>modDe(i)===m)) || mods[0] || 'ik';
   $('tabs').innerHTML = mods.map(m=>{ const g=items().filter(i=>modDe(i)===m); const ps=g.map(i=>i.precio).filter(Boolean); const en=cartDe(m);
     return `<button class="tab" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}"><small>${MOD[m].marca}</small><b>${MOD[m].nombre}</b>${g.length?`${g.length} sabor${g.length===1?'':'es'}`:`${todos().filter(i=>modDe(i)===m).length} sabores · sin stock`}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
   $('panel').setAttribute('aria-labelledby','tab-'+modelo);
   { const ps=[...new Set(items().filter(i=>modDe(i)===modelo).map(i=>i.precio).filter(Boolean))]; const pr=promo(modelo);
-    $('tab-info').innerHTML = `${MOD[modelo].marca} ${MOD[modelo].nombre} 40K${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
+    $('tab-info').innerHTML = `${MOD[modelo].full} ${MOD[modelo].k}${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.tab; modeloElegido=true; ls.set('ik_mod',modelo); render(); });
   const list=[...items(),...todos().filter(i=>i.agotado)].filter(i=> (filtro==='todos' || (filtro==='ice'? i.ice : !i.ice)) && modDe(i)===modelo);
   const card = i=>{ const q=cart[i.id]||0; return `
     <article class="card ${q?'in':''}${i.agotado?' out':''}" style="--c:${colorCard(i)}">
-      <div class="slot" data-slot="${esc(i.id)}"><img src="vape-${modeloDe(i.sabor)}.png?v=2" alt="" width="152" height="316" loading="lazy" decoding="async"></div>
+      <div class="slot" data-slot="${esc(i.id)}"><img src="${imgDe(i)}" alt="" width="152" height="316" loading="lazy" decoding="async"></div>
       <div><h2 class="name">${esc(nombre(i.sabor))}</h2>${descDe(i)?`<p class="desc">${esc(descDe(i))}</p>`:''}<div class="tags">${i.emoji?`<span class="tag emo" aria-hidden="true">${esc(i.emoji)}</span>`:''}${i.ice?'<span class="tag ice">❄ Ice</span>':''}${i.agotado?'<span class="tag out">Sin stock</span>':''}${!i.agotado&&i.pocas?`<span class="tag low">${i.max?`Quedan ${i.max}`:'Últimas'}</span>`:''}</div>
       <div class="foot"><span class="price num">${i.precio?money(i.precio):'Consultar'}</span>
         ${q?`<div class="qty"><button data-m="${esc(i.id)}" aria-label="Quitar uno de ${esc(i.sabor)}">−</button><span class="num">${q}</span><button data-p="${esc(i.id)}" aria-label="Agregar uno de ${esc(i.sabor)}" ${i.max&&q>=i.max?'disabled':''}>+</button></div>`
@@ -628,7 +638,10 @@ function save(){ ls.set('ik_cart', JSON.stringify(cart)); }
 // color real del Ice King según el sabor
 // EBCREATE BC Pro: los sabores se cargan con "(BC Pro)" al final; color real de cada equipo
 const esBC = s => /\(\s*bc ?pro\s*\)/i.test(String(s||''));
-const nombre = s => String(s||'').replace(/\s*\(\s*bc ?pro\s*\)\s*/i,' ').trim();
+const esFB = s => /\(\s*flavou?r ?beast\s*\)/i.test(String(s||''));
+const nombre = s => String(s||'').replace(/\s*\(\s*(bc ?pro|flavou?r ?beast)\s*\)\s*/i,' ').trim();
+// Flavor Beast: hasta tener fotos propias se usa el vape ilustrado con el color del sabor
+const imgDe = i => esFB(i.sabor) ? `data:image/svg+xml,${encodeURIComponent(vape(colorCard(i),52).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" height="156" '))}` : `vape-${modeloDe(i.sabor)}.png?v=2`;
 const BC_COLOR={pink:'#ff5fb4',lilac:'#d36bf0',red:'#f0474f',coral:'#ff7a5c',blue:'#3fd3e6',sky:'#5aaef0',violet:'#8f6bf5',clear:'#b9c6d0'};
 function bcDe(sabor){ const t=String(sabor||'').toLowerCase();
   if(/blue ?razz/.test(t)) return 'blue';
