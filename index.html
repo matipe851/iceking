@@ -204,6 +204,41 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .fbp-v span:last-child{margin-right:-60px;padding-right:60px}
 .fbp-v img{height:clamp(120px,17vw,168px);width:auto;transform:skewX(14deg);filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 @media (max-width:720px){.fbp{grid-template-columns:minmax(0,1fr)}.fbp-t{padding:22px 20px 16px}.fbp-v{min-height:0;height:158px;padding-left:0}.fbp-v span:first-child{margin-left:-40px;padding-left:40px}}
+/* Ice King: hielo. Carámbanos colgando del borde y azul frío */
+.tab.ik{background:#e3f4fd}.tab.ik small,.tab.ik[aria-selected="true"] small{color:#0b63a5}.tab.ik b{color:#0a2f52}
+.tab.ik[aria-selected="true"]{background:#fff;border-top-color:#2a9fe0}
+.panel.ik{background:linear-gradient(180deg,#a9ddf7,#dff3fd 340px,#eef9ff);border-color:#fff;padding:58px 16px 16px}
+.panel.ik::before{content:"";position:absolute;inset:0 0 auto;height:46px;pointer-events:none;border-radius:4px 22px 0 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='46'%3E%3Cpath fill='%23fff' d='M0 0H240V12C234 12 233 26 229 26S224 13 218 13 213 40 208 40 203 14 196 14 190 23 186 23 181 13 174 13 168 45 163 45 157 14 150 14 145 30 141 30 136 13 129 13 124 20 120 20 115 13 108 13 102 38 97 38 92 14 85 14 80 25 76 25 71 13 64 13 58 43 53 43 47 14 40 14 35 22 31 22 26 13 19 13 14 33 9 33 5 12 0 12Z'/%3E%3C/svg%3E") repeat-x}
+.dist{display:grid;gap:8px;padding:0 4px 18px;max-width:640px}
+.dist h2{margin:0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(44px,12.5vw,72px);line-height:.86;text-wrap:balance}
+.dist p{margin:0;font-size:16px;line-height:1.45;font-weight:500;max-width:52ch}
+.panel.ik .dist{color:#0a2f52}
+.panel.ik .panel-h p,.panel.ik .panel-h p b{color:#0a2f52}
+.panel.ik .seg button[aria-pressed="true"]{background:#0a2f52;border-color:#0a2f52}
+.panel.ik .card,.panel.ik .card.out{opacity:1;background:#fff;border-color:#fff;border-radius:16px;box-shadow:0 10px 24px -18px rgba(10,47,82,.7)}
+.panel.ik .card.in{box-shadow:0 0 0 3px #2a9fe0}
+.panel.ik .slot{background:linear-gradient(180deg,#e6f6fe,#b9e3f8);border-bottom-color:#7cc3e8}
+.panel.ik .card .name{color:#0a2f52}
+.panel.ik .add{background:#0a2f52}.panel.ik .add:hover{background:#0b63a5}
+/* EBCREATE: blanco y rojo, manda el precio */
+.tab.bc{background:#fff}
+.tab.bc[aria-selected="true"]{background:#fff}
+.panel.bc{background:#fff;border-radius:22px 4px 22px 22px;padding:16px}
+.dist-bc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center;background:var(--brand);color:#fff;border-radius:14px;padding:22px 24px;margin-bottom:16px}
+.dist-bc h2{margin:0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(40px,11vw,60px);line-height:.88;text-wrap:balance}
+.dist-bc p{margin:8px 0 0;font-size:16px;line-height:1.45;font-weight:500;max-width:40ch}
+.dist-bc .pre{background:#fff;color:var(--brand);border-radius:10px;padding:14px 20px 12px;text-align:center;font-family:var(--display);font-weight:900;font-size:clamp(50px,14vw,72px);line-height:.86}
+.dist-bc .pre small{display:block;margin-top:8px;color:var(--ink);font-family:var(--body);font-size:14.5px;font-weight:600;line-height:1.35}
+.panel.bc .card{background:#fff;border:2px solid #ececef;border-radius:14px;box-shadow:none}
+.panel.bc .card.in{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.panel.bc .card .price{color:var(--brand);font-weight:900}
+.panel.bc .add{background:var(--brand)}.panel.bc .add:hover{background:#a90e13}
+.panel.bc .seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
+a.add{display:inline-block;text-decoration:none;text-align:center}
+.card.out a.add,.panel.fb .card.out a.add{cursor:pointer;background:var(--wa);color:#fff}
+.panel.ik .card.out a.add{background:#0a2f52}
+@media (max-width:720px){.dist-bc{grid-template-columns:minmax(0,1fr);padding:20px 18px 18px}}
 /* estantes por modelo */
 .shelf{margin-top:18px}
 .shelf:first-child{margin-top:4px}
@@ -633,6 +668,19 @@ function header(){
     if(pr) return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="big"><span class="n">${pr.n}</span><span class="x">×</span><span class="p num">${money(pr.precio)}</span></div><div class="sub">${esc(pr.resto||`${pr.n} sabores a elección`)}</div></div>`;
     return `<div class="offer"><span class="lbl">Oferta ${MOD[m].nombre}</span><div class="txt">${esc(t)}</div></div>`; }).join('');
 }
+// encabezado propio de cada marca: Flavor Beast = duración, EBCREATE = precio, Ice King = frío
+function distHtml(m){
+  const g=items().filter(i=>modDe(i)===m), minP=l=>{ const p=l.map(i=>i.precio).filter(Boolean); return p.length?Math.min(...p):0; };
+  if(m==='fb') return `<div class="mas"><h2>El que más dura de todo el catálogo</h2><ul><li class="top" style="--w:100%"><span>Flavor Beast</span><span class="num">50.000 puffs</span></li><li style="--w:80%"><span>Ice King</span><span class="num">40.000</span></li><li style="--w:80%"><span>EBCREATE</span><span class="num">40.000</span></li></ul></div>`;
+  if(m==='bc'){ const p=minP(g); if(!p) return ''; const otros=minP(items().filter(i=>modDe(i)!=='bc')), pr=promo('bc'), ah=pr?pr.unit*pr.n-pr.precio:0;
+    return `<div class="dist-bc"><div><h2>${!otros||p<otros?'El mejor precio':'EBCREATE BC Pro'}</h2><p>${CANJE_BC<CANJE_IK?`También es el que menos puntos pide: con ${pts(CANJE_BC)} te llevás uno gratis.`:`Con ${pts(CANJE_BC)} puntos te llevás uno gratis.`}</p></div>
+      <div class="pre num">${money(p)}${pr?`<small>Llevando ${pr.n} pagás ${money(pr.precio)}${ah>0?`<br>y ahorrás ${money(ah)}`:''}</small>`:''}</div></div>`; }
+  const hay=g.length, ice=todos().filter(i=>modDe(i)==='ik'&&i.ice).length;
+  return hay ? `<div class="dist"><h2>El rey del frío</h2><p>${ice?`${ice} sabores con golpe helado. Los más fríos van primero.`:'Sabores con golpe helado.'}</p></div>`
+    : `<div class="dist"><h2>El rey del frío vuelve pronto</h2><p>Ahora no hay Ice King en stock. Tocá “Avisame” en el sabor que querés y te escribimos por WhatsApp cuando llegue.</p></div>`;
+}
+// sabor agotado: pide por WhatsApp que le avisen cuando vuelva
+const avisoUrl = i => { const tel=String(CAT?.telefono||'').replace(/\D/g,''); return tel?`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(`Hola! 👋 Avisame cuando vuelva el ${MOD[modDe(i)].full} ${nombre(i.sabor)}`)}`:''; };
 // banner de Flavor Beast (se ve solo si hay stock). Si en la planilla se carga una oferta, la muestra
 function fbPromo(){
   const g=items().filter(i=>modDe(i)==='fb'), el=$('fbp'); el.hidden=!g.length; if(!g.length) return;
@@ -676,22 +724,22 @@ function render(){
   if(!mods.includes(modelo) || (!modeloElegido && !items().some(i=>modDe(i)===modelo))) modelo = mods.find(m=>items().some(i=>modDe(i)===m)) || mods[0] || 'ik';
   $('tabs').innerHTML = mods.map(m=>{ const g=items().filter(i=>modDe(i)===m); const ps=g.map(i=>i.precio).filter(Boolean); const en=cartDe(m);
     return `<button class="tab ${m}" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}">${m==='fb'?'<span class="k50">50K<i>puffs</i></span>':`<small>${MOD[m].marca}</small>`}<b>${MOD[m].nombre}</b>${g.length?`${g.length} sabor${g.length===1?'':'es'}`:`${todos().filter(i=>modDe(i)===m).length} sabores · sin stock`}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
-  $('panel').setAttribute('aria-labelledby','tab-'+modelo); $('panel').classList.toggle('fb',modelo==='fb');
-  $('mas').hidden=modelo!=='fb'; if(modelo==='fb') $('mas').innerHTML=`<div class="mas"><h2>El que más dura de todo el catálogo</h2><ul><li class="top" style="--w:100%"><span>Flavor Beast</span><span class="num">50.000 puffs</span></li><li style="--w:80%"><span>Ice King</span><span class="num">40.000</span></li><li style="--w:80%"><span>EBCREATE</span><span class="num">40.000</span></li></ul></div>`;
+  $('panel').setAttribute('aria-labelledby','tab-'+modelo); $('panel').className='panel '+modelo; $('mas').innerHTML=distHtml(modelo); $('mas').hidden=!$('mas').innerHTML;
   { const ps=[...new Set(items().filter(i=>modDe(i)===modelo).map(i=>i.precio).filter(Boolean))]; const pr=promo(modelo);
-    $('tab-info').innerHTML = `${MOD[modelo].full} ${MOD[modelo].k}${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
+    $('tab-info').innerHTML = `${MOD[modelo].full} ${MOD[modelo].k}${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr&&ps.length?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.tab; modeloElegido=true; ls.set('ik_mod',modelo); render(); });
   const list=[...items(),...todos().filter(i=>i.agotado)].filter(i=> (filtro==='todos' || (filtro==='ice'? i.ice : !i.ice)) && modDe(i)===modelo);
+  if(modelo==='ik') list.sort((a,b)=>(a.agotado?1:0)-(b.agotado?1:0) || (b.ice?1:0)-(a.ice?1:0));
   const card = i=>{ const q=cart[i.id]||0; return `
     <article class="card ${q?'in':''}${i.agotado?' out':''}" style="--c:${colorCard(i)}">
       <div class="slot" data-slot="${esc(i.id)}"><img src="${imgDe(i)}" alt="" width="152" height="316" loading="lazy" decoding="async"></div>
       <div><h2 class="name">${esc(nombre(i.sabor))}</h2>${descDe(i)?`<p class="desc">${esc(descDe(i))}</p>`:''}<div class="tags">${i.emoji?`<span class="tag emo" aria-hidden="true">${esc(i.emoji)}</span>`:''}${i.ice?'<span class="tag ice">❄ Ice</span>':''}${i.agotado?'<span class="tag out">Sin stock</span>':''}${!i.agotado&&i.pocas?`<span class="tag low">${i.max?`Quedan ${i.max}`:'Últimas'}</span>`:''}</div>
-      <div class="foot"><span class="price num">${i.precio?money(i.precio):'Consultar'}</span>
+      <div class="foot">${i.agotado?'':`<span class="price num">${i.precio?money(i.precio):'Consultar'}</span>`}
         ${q?`<div class="qty"><button data-m="${esc(i.id)}" aria-label="Quitar uno de ${esc(i.sabor)}">−</button><span class="num">${q}</span><button data-p="${esc(i.id)}" aria-label="Agregar uno de ${esc(i.sabor)}" ${i.max&&q>=i.max?'disabled':''}>+</button></div>`
-           :(i.agotado?'<button class="add" disabled>Sin stock</button>':`<button class="add" data-p="${esc(i.id)}">Agregar</button>`)}</div></div>
+           :(i.agotado?(avisoUrl(i)?`<a class="add" href="${esc(avisoUrl(i))}" target="_blank" rel="noopener" aria-label="Avisame cuando vuelva ${esc(nombre(i.sabor))}">Avisame</a>`:'<button class="add" disabled>Sin stock</button>'):`<button class="add" data-p="${esc(i.id)}">Agregar</button>`)}</div></div>
     </article>`; };
   const sinStockMod = !items().some(i=>modDe(i)===modelo);
-  $('list').innerHTML = list.length ? `${sinStockMod?`<p class="note-agot">Ahora no hay ${MOD[modelo].nombre} en stock. Estos son los sabores que traemos: escribinos y te avisamos cuando vuelvan.</p>`:''}<div class="grid">${list.map(card).join('')}</div>` : `<p class="msg">${items().length?'No hay sabores en este filtro.':'Por ahora no hay sabores en stock. Escribinos y te avisamos cuando lleguen.'}</p>`;
+  $('list').innerHTML = list.length ? `${sinStockMod&&modelo!=='ik'?`<p class="note-agot">Ahora no hay ${MOD[modelo].nombre} en stock. Estos son los sabores que traemos: escribinos y te avisamos cuando vuelvan.</p>`:''}<div class="grid">${list.map(card).join('')}</div>` : `<p class="msg">${items().length?'No hay sabores en este filtro.':'Por ahora no hay sabores en stock. Escribinos y te avisamos cuando lleguen.'}</p>`;
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const it=items().find(x=>x.id===b.dataset.p); const q=(cart[it.id]||0)+1; if(it.max&&q>it.max) return; cart[it.id]=q; save(); render(); spin(it.id); const c=$('cart'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const k=b.dataset.m; cart[k]=(cart[k]||0)-1; if(cart[k]<=0) delete cart[k]; save(); render(); });
   { const e=String(CAT.entrega||'').trim(); $('how-ent').hidden=!e; $('how-ent').textContent=e; }
