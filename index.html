@@ -207,6 +207,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .bn{display:grid;margin-top:14px;border-radius:22px;overflow:hidden}
 .bn .fbp{grid-area:1/1;margin:0;border-radius:0;visibility:hidden;opacity:0;transition:opacity .5s ease,visibility 0s .5s}
 .bn .fbp.on{visibility:visible;opacity:1;transition:opacity .5s ease;z-index:1}
+@media (prefers-reduced-motion:reduce){.bn .fbp,.bn .fbp.on{transition:none}}
 .fbp.s-bc{background:var(--brand)}.fbp.s-bc h2 span{color:#fff}.fbp.s-bc p{color:#fff}
 .fbp.s-bc .fbp-v span{background:color-mix(in srgb,var(--c) 34%,#fff)}
 .fbp.s-ik{background:#bfe6f9;color:#0a2f52}.fbp.s-ik h2 span{color:#0a2f52}.fbp.s-ik p{color:#0a2f52}
@@ -694,8 +695,8 @@ function distHtml(m){
 }
 // sabor agotado: pide por WhatsApp que le avisen cuando vuelva
 const avisoUrl = i => { const tel=String(CAT?.telefono||'').replace(/\D/g,''); return tel?`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(`Hola! 👋 Avisame cuando vuelva el ${MOD[modDe(i)].full} ${nombre(i.sabor)}`)}`:''; };
-// cartel grande: rota solo entre los modelos (primero los que tienen stock). Se frena con el mouse o el foco encima, y del todo si tocan un punto
-let bnI=0, bnT=null, bnFijo=false, bnHtml='';
+// cartel grande: rota solo entre los modelos (primero los que tienen stock). Tocar un punto cambia de modelo y vuelve a contar; solo espera si se está navegando con el teclado
+let bnI=0, bnT=null, bnHtml='';
 function fbPromo(){
   const el=$('fbp'), con=m=>items().filter(i=>modDe(i)===m), tod=m=>todos().filter(i=>modDe(i)===m);
   const orden=['fb','bc','ik'].filter(m=>tod(m).length).sort((a,b)=>(con(a).length?0:1)-(con(b).length?0:1));
@@ -714,10 +715,11 @@ function fbPromo(){
   const html=`<div class="bn">${orden.map(slide).join('')}</div>${orden.length>1?`<div class="bn-d" role="group" aria-label="Elegir modelo del cartel">${orden.map(m=>`<button type="button" data-bn="${m}" aria-label="${MOD[m].full}"></button>`).join('')}</div>`:''}`;
   if(html!==bnHtml){ bnHtml=html; el.innerHTML=html;
     el.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.ir; modeloElegido=true; ls.set('ik_mod',modelo); render(); $('tabs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); });
-    el.querySelectorAll('[data-bn]').forEach((b,k)=>b.onclick=()=>{ bnFijo=true; bnVer(k); }); }
+    el.querySelectorAll('[data-bn]').forEach((b,k)=>b.onclick=()=>{ bnVer(k); bnAuto(); }); }
   bnVer(bnI);
-  if(!bnT && !matchMedia('(prefers-reduced-motion: reduce)').matches) bnT=setInterval(()=>{ if(bnFijo||document.hidden||el.matches(':hover')||el.contains(document.activeElement)) return; bnVer(bnI+1); }, 5500);
+  if(!bnT) bnAuto();
 }
+function bnAuto(){ clearInterval(bnT); bnT=setInterval(()=>{ if(document.hidden||$('fbp').querySelector(':focus-visible')) return; bnVer(bnI+1); }, 5500); }
 function bnVer(k){ const s=[...document.querySelectorAll('#fbp [data-sl]')]; if(!s.length) return; bnI=k%s.length;
   s.forEach((x,n)=>{ x.classList.toggle('on',n===bnI); x.inert=n!==bnI; }); document.querySelectorAll('#fbp [data-bn]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===bnI))); }
 // "2 x $55.000", "2 por 55000 · Entrega en CABA", "3x$80.000"
