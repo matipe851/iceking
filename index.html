@@ -165,7 +165,30 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 .tab.fb .save{color:#5fe39a}
 .panel.fb{background:#000;border-color:#000;border-radius:22px}
 .panel.fb .panel-h p{color:#d6d6da}.panel.fb .panel-h p b{color:var(--tag)}
-.panel.fb .card{background:#fff}.panel.fb .card.out{background:#e9e9ec}.panel.fb .seg button{background:#fff;color:#000}
+.panel.fb{padding:16px}
+.mas{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px 32px;align-items:center;color:#fff;padding:8px 4px 20px}
+.mas h2{margin:0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(36px,10vw,56px);line-height:.88;text-wrap:balance}
+.mas ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.mas li{height:26px;width:var(--w);background:#3a3a40;color:#e6e6e9;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px 0 12px;font-weight:600;font-size:14px;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.mas li.top{height:44px;background:var(--tag);color:#000;font-family:var(--display);font-weight:900;font-size:clamp(21px,6vw,27px)}
+.panel.fb .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.panel.fb .card{grid-template-columns:92px minmax(0,1fr);gap:22px;min-height:172px;padding:14px 14px 14px 10px;background:#1b1b1f;color:#fff;border:0;border-radius:16px;overflow:hidden;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.panel.fb .card::before{content:"";position:absolute;inset:0 auto 0 -40px;width:144px;background:var(--c);transform:skewX(-10deg)}
+.panel.fb .card>*{position:relative}
+.panel.fb .card.in{box-shadow:0 0 0 3px var(--tag)}
+.panel.fb .card.out::before{background:#55555d}
+.panel.fb .slot{height:auto;background:none;border:0;padding:0;place-items:center}
+.panel.fb .slot img{height:138px;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
+.panel.fb .card .name{font-size:27px;font-weight:900}
+.panel.fb .desc{color:#c9c9cf}
+.panel.fb .tag.emo{background:#34343a}
+.panel.fb .card .price{font-size:31px;font-weight:900;color:var(--tag)}
+.panel.fb .foot{flex-wrap:wrap}
+.panel.fb .add{background:#fff;color:#000}.panel.fb .add:hover{background:var(--tag)}
+.panel.fb .card.out .add{background:#55555d;color:#fff}
+.panel.fb .qty{background:#34343a}
+@media (max-width:720px){.mas{grid-template-columns:minmax(0,1fr)}}
+.panel.fb .seg button{background:#fff;color:#000}
 .panel.fb .seg button[aria-pressed="true"]{background:var(--tag);color:#000;border-color:var(--tag)}
 .fbp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:14px;background:#000;color:#fff;border-radius:22px;overflow:hidden}
 .fbp-t{padding:26px 8px 26px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:center;justify-items:start}
@@ -495,6 +518,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--led);outline-offset
 <main class="wrap">
   <div class="tabs" role="tablist" aria-label="Elegí el modelo" id="tabs"></div>
   <section class="panel" role="tabpanel" id="panel" aria-labelledby="tab-ik">
+    <div id="mas" hidden></div>
     <div class="panel-h">
       <p id="tab-info"></p>
       <div class="seg" role="group" aria-label="Filtrar sabores">
@@ -653,6 +677,7 @@ function render(){
   $('tabs').innerHTML = mods.map(m=>{ const g=items().filter(i=>modDe(i)===m); const ps=g.map(i=>i.precio).filter(Boolean); const en=cartDe(m);
     return `<button class="tab ${m}" role="tab" id="tab-${m}" aria-controls="panel" aria-selected="${m===modelo}" data-tab="${m}">${m==='fb'?'<span class="k50">50K<i>puffs</i></span>':`<small>${MOD[m].marca}</small>`}<b>${MOD[m].nombre}</b>${g.length?`${g.length} sabor${g.length===1?'':'es'}`:`${todos().filter(i=>modDe(i)===m).length} sabores · sin stock`}${ps.length?` · ${money(Math.min(...ps))}`:''}${en?` · <span class="save">${en} en tu pedido</span>`:''}</button>`; }).join('');
   $('panel').setAttribute('aria-labelledby','tab-'+modelo); $('panel').classList.toggle('fb',modelo==='fb');
+  $('mas').hidden=modelo!=='fb'; if(modelo==='fb') $('mas').innerHTML=`<div class="mas"><h2>El que más dura de todo el catálogo</h2><ul><li class="top" style="--w:100%"><span>Flavor Beast</span><span class="num">50.000 puffs</span></li><li style="--w:80%"><span>Ice King</span><span class="num">40.000</span></li><li style="--w:80%"><span>EBCREATE</span><span class="num">40.000</span></li></ul></div>`;
   { const ps=[...new Set(items().filter(i=>modDe(i)===modelo).map(i=>i.precio).filter(Boolean))]; const pr=promo(modelo);
     $('tab-info').innerHTML = `${MOD[modelo].full} ${MOD[modelo].k}${ps.length?` · <b class="num">${money(Math.min(...ps))}</b> c/u`:''}${pr?` · oferta <b class="num">${pr.n} × ${money(pr.precio)}</b>`:''}`; }
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ modelo=b.dataset.tab; modeloElegido=true; ls.set('ik_mod',modelo); render(); });
